@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/supabase/server";
 import { Home, Ticket, Wallet } from "lucide-react";
+import { DesktopNav } from "./desktop-nav";
 
 export async function SiteNav() {
   const { user, balance } = await getSession();
@@ -11,19 +12,16 @@ export async function SiteNav() {
   ];
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-2 border-foreground bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-          <Link href="/" className="font-display text-xl font-extrabold tracking-tight">
+      {/* floating centered capsule; liquid glass works here because the photo background shows through it */}
+      <header className="glass sticky top-3 z-40 mx-auto mt-3 w-fit max-w-[calc(100%-2rem)] rounded-full px-3 py-2">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="pl-2 font-display text-lg font-extrabold tracking-tight">
             AJAK<span className="text-primary">·</span>VOTE
           </Link>
-          <nav className="ml-6 hidden gap-1 md:flex">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-sm font-semibold hover:bg-muted">
-                {l.label}
-              </Link>
-            ))}
+          <nav aria-label="Navigasi utama" className="hidden md:block">
+            <DesktopNav links={links.map(({ href, label }) => ({ href, label }))} />
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {user ? (
               <>
                 <Link href="/wallet" className="sticker bg-secondary" aria-label={`Saldo ${balance} suara`}>
@@ -34,7 +32,7 @@ export async function SiteNav() {
                 </form>
               </>
             ) : (
-              <Link href="/login" className="zine-btn bg-primary text-primary-foreground">
+              <Link href="/login" className="zine-btn min-h-9 rounded-full bg-primary px-4 text-sm text-primary-foreground shadow-none">
                 Masuk
               </Link>
             )}
@@ -42,7 +40,7 @@ export async function SiteNav() {
         </div>
       </header>
       {/* mobile bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-foreground bg-card md:hidden">
+      <nav aria-label="Navigasi" className="glass fixed inset-x-3 bottom-3 z-40 flex rounded-2xl md:hidden">
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-bold">
             <l.icon className="size-5" />

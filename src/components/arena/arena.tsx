@@ -12,6 +12,7 @@ import { AvatarCircles } from "@/components/ui/avatar-circles";
 import { initialsAvatar } from "@/lib/initials-avatar";
 import { num } from "@/lib/format";
 import { Podium } from "./podium";
+import AnimatedContent from "@/components/reactbits/AnimatedContent";
 
 export type Candidate = { id: string; number: number; name: string; tagline: string | null };
 export type Ranked = Candidate & { total: number };
@@ -86,12 +87,15 @@ export function Arena(props: {
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <section aria-labelledby="kandidat" className="space-y-3">
           <h2 id="kandidat" className="text-2xl font-extrabold">Kandidat</h2>
+          {/* GSAP staggers the plain wrappers in once; framer keeps the inner article for live re-ranking (no shared transform) */}
+          <AnimatedContent stagger={0.08} distance={36} duration={0.6} blur={6} className="space-y-3">
           <LayoutGroup>
             {ranked.map((c, i) => {
               const pct = grand ? Math.round((c.total / grand) * 100) : 0;
               const sup = props.supportersByCandidate[c.id] ?? [];
               return (
-                <motion.article layout transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }} key={c.id} className="zine-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                <div key={c.id}>
+                <motion.article layout transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }} className="zine-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-4 sm:w-1/2">
                     <span className="w-9 font-display text-2xl font-extrabold tabular-nums text-muted-foreground">#{i + 1}</span>
                     <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border-2 border-foreground bg-secondary font-display text-xl font-extrabold">
@@ -118,9 +122,11 @@ export function Arena(props: {
                     Beri suara
                   </button>
                 </motion.article>
+                </div>
               );
             })}
           </LayoutGroup>
+          </AnimatedContent>
         </section>
 
         <aside className="space-y-4">

@@ -20,18 +20,19 @@ export async function SiteFooter() {
     .slice(0, 4);
 
   return (
-    <footer className="mt-20 border-t-2 border-foreground bg-foreground pb-24 text-background md:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.5fr_1fr]">
+    // transparent: the fixed body photo runs behind the footer too, so the page reads as one surface
+    <footer className="mt-20 border-t-2 border-foreground pb-24 md:pb-0">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.5fr_1fr] md:px-8">
         <section aria-labelledby="kabar">
           <h2 id="kabar" className="text-2xl font-extrabold">Kabar terbaru</h2>
           {news.length === 0 ? (
-            <p className="mt-3 text-background/70">Belum ada kabar. Event baru akan muncul di sini.</p>
+            <p className="mt-3 text-foreground/75">Belum ada kabar. Event baru akan muncul di sini.</p>
           ) : (
-            <ul className="mt-4 divide-y divide-background/20">
+            <ul className="mt-4 divide-y divide-foreground/20">
               {news.map((n) => (
                 <li key={n.text}>
                   <Link href={`/voting/${n.slug}`} className="flex gap-4 py-3 hover:underline">
-                    <time dateTime={n.at} className="w-16 shrink-0 text-sm font-bold text-secondary tabular-nums">{fmt(n.at)}</time>
+                    <time dateTime={n.at} className="w-16 shrink-0 text-sm font-extrabold tabular-nums">{fmt(n.at)}</time>
                     <span>{n.text}</span>
                   </Link>
                 </li>
@@ -40,8 +41,8 @@ export async function SiteFooter() {
           )}
         </section>
         <div className="space-y-4 text-sm">
-          <p className="font-display text-xl font-extrabold">AJAK<span className="text-secondary">·</span>VOTE</p>
-          <p className="text-background/70">
+          <p className="font-display text-xl font-extrabold">AJAK<span className="text-primary">·</span>VOTE</p>
+          <p className="text-foreground/75">
             Prototipe fitur voting untuk AJAK MAIN. Pembayaran QRIS di sini masih demo dan diverifikasi manual oleh admin.
           </p>
           <nav aria-label="Tautan footer" className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">

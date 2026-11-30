@@ -1,4 +1,5 @@
 import { Check, Clock, X } from "lucide-react";
+import AnimatedContent from "@/components/reactbits/AnimatedContent";
 
 const LABEL = { pending: "Menunggu verifikasi", paid: "Suara masuk", rejected: "Ditolak" } as const;
 const TONE = { pending: "bg-secondary", paid: "bg-mint", rejected: "bg-pink" } as const;
@@ -16,15 +17,16 @@ export function OrderTracker({ status, hasProof }: { status: OrderStatus; hasPro
     { t: status === "rejected" ? "Ditolak admin" : "Diverifikasi, suara masuk", done: status !== "pending", bad: status === "rejected" },
   ];
   return (
-    <ol className="space-y-3">
+    // steps reveal in order so the progress reads as a sequence; role=list keeps list semantics on the div
+    <AnimatedContent role="list" stagger={0.12} distance={20} duration={0.5} direction="horizontal" className="space-y-3">
       {steps.map((s, i) => (
-        <li key={i} className="flex items-center gap-3">
+        <div role="listitem" key={i} className="flex items-center gap-3">
           <span className={`flex size-8 items-center justify-center rounded-full border-2 border-foreground ${s.bad ? "bg-pink" : s.done ? "bg-mint" : "bg-card"}`}>
             {s.bad ? <X className="size-4" /> : s.done ? <Check className="size-4" /> : <Clock className="size-4" />}
           </span>
           <span className={`font-semibold ${s.done ? "" : "text-muted-foreground"}`}>{s.t}</span>
-        </li>
+        </div>
       ))}
-    </ol>
+    </AnimatedContent>
   );
 }
