@@ -8,6 +8,7 @@ import NumberFlow from "@number-flow/react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 export type VotePackage = { id: string; kind: "ballot" | "product"; name: string; description: string | null; price: number; vote_credit: number };
 
@@ -41,13 +42,34 @@ export function Pricing({ plans, signedIn }: { plans: VotePackage[]; signedIn: b
             whileInView={{ y: isPopular ? -8 : 0, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 120, damping: 20, delay: i * 0.06 }}
-            className={cn("zine-card relative flex flex-col p-6", isPopular && "bg-secondary")}
+            className="relative h-full"
           >
             {isPopular && (
-              <span className="sticker absolute -top-3 right-4 rotate-3 bg-primary text-primary-foreground">
+              // outside the card: SpotlightCard clips overflow, and the sticker must overhang the corner
+              <span className="sticker absolute -top-3 right-4 z-10 rotate-3 bg-primary text-primary-foreground">
                 Paling hemat per suara
               </span>
             )}
+            {/* hover lift lives on the card, not the motion wrapper, so it can't fight the entrance transform */}
+            <SpotlightCard
+              theme="light"
+              spotlightColor={isPopular ? "#d9381c" : "#ffd23f"}
+              intensity={0.9}
+              borderGlow={1}
+              className={cn(
+                // Tailwind 4 translate/scale are their own CSS properties, so transition those (not `transform`)
+                "zine-card flex h-full flex-col transition-[translate,scale,box-shadow] duration-200 ease-[cubic-bezier(0.2,0,0,1)]",
+                "md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:[--spotlight-card-shadow:0_18px_34px_rgb(20_20_20/0.22)]",
+                "active:scale-[0.99] motion-reduce:translate-none motion-reduce:scale-100",
+              )}
+              style={
+                {
+                  "--spotlight-card-surface": isPopular ? "rgb(255 210 63 / 0.85)" : "rgb(255 253 248 / 0.6)",
+                  "--spotlight-card-border": "rgb(255 255 255 / 0.7)",
+                  "--spotlight-card-shadow": "0 6px 14px rgb(20 20 20 / 0.14)",
+                } as React.CSSProperties
+              }
+            >
             <h3 className="text-xl font-extrabold">{p.name}</h3>
             <div className="mt-4 font-display text-4xl font-extrabold">
               <NumberFlow value={p.price} format={{ style: "currency", currency: "IDR", maximumFractionDigits: 0 }} locales="id-ID" />
@@ -61,6 +83,7 @@ export function Pricing({ plans, signedIn }: { plans: VotePackage[]; signedIn: b
             <button disabled={busy === p.id} onClick={() => buy(p)} className={cn("zine-btn mt-5 w-full", isPopular || p.kind === "ballot" ? "bg-primary text-primary-foreground" : "bg-card")}>
               {busy === p.id ? "Membuat pesanan…" : p.kind === "ballot" ? "Beli paket" : "Beli produk"}
             </button>
+            </SpotlightCard>
           </motion.div>
         );
       })}
