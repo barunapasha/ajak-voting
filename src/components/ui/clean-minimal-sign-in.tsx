@@ -1,0 +1,78 @@
+"use client";
+// Based on 21st.dev @preetsuthar17/clean-minimal-sign-in; restyled to Campus Zine + wired to Supabase email auth.
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Lock, Mail, User } from "lucide-react";
+import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
+
+export function SignIn2() {
+  const router = useRouter();
+  const next = useSearchParams().get("next") || "/";
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Email belum valid.");
+    if (password.length < 8) return setError("Kata sandi minimal 8 karakter.");
+    if (mode === "up" && !name.trim()) return setError("Isi nama kamu, ini tampil di feed dukungan.");
+    setError("");
+    setBusy(true);
+    const supabase = createClient();
+    const { data, error } =
+      mode === "in"
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password, options: { data: { name: name.trim() } } });
+    setBusy(false);
+    if (error) return setError(error.message);
+    if (mode === "up" && !data.session) {
+      toast.success("Cek email kamu untuk konfirmasi akun.");
+      return;
+    }
+    toast.success(mode === "up" ? "Akun dibuat! Bonus 10 suara sudah masuk." : "Selamat datang kembali!");
+    router.replace(next);
+    router.refresh();
+  }
+
+  return (
+    <div className="flex min-h-[70vh] w-full items-center justify-center">
+      <form onSubmit={submit} className="zine-card flex w-full max-w-sm flex-col items-center p-8">
+        <h1 className="mb-1 text-center text-2xl font-extrabold">{mode === "in" ? "Masuk ke AJAK·VOTE" : "Buat akun"}</h1>
+        <p className="mb-6 text-center text-sm text-muted-foreground">
+          {mode === "in" ? "Dukung kandidat favoritmu." : "Akun baru langsung dapat 10 suara gratis."}
+        </p>
+        <div className="flex w-full flex-col gap-3">
+          {mode === "up" && (
+            <label className="relative">
+              <span className="sr-only">Nama</span>
+              <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input className="zine-input pl-10" placeholder="Nama tampilan" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+            </label>
+          )}
+          <label className="relative">
+            <span className="sr-only">Email</span>
+            <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input className="zine-input pl-10" placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          </label>
+          <label className="relative">
+            <span className="sr-only">Kata sandi</span>
+            <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input className="zine-input pl-10" placeholder="Kata sandi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "in" ? "current-password" : "new-password"} />
+          </label>
+          {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+        </div>
+        <button disabled={busy} className="zine-btn mt-5 w-full bg-primary text-primary-foreground">
+          {busy ? "Sebentar…" : mode === "in" ? "Masuk" : "Daftar & ambil 10 suara"}
+        </button>
+        <button type="button" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(""); }} className="mt-4 text-sm font-semibold underline underline-offset-4">
+          {mode === "in" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
+        </button>
+      </form>
+    </div>
+  );
+}
