@@ -98,6 +98,7 @@
      even over the dark olive part of the photo; the mock's 0.38 only passed over the light sky. */
   .zine-card {
     @apply rounded-2xl;
+    color: var(--foreground); /* glass cards stay ink even inside white-text areas (hero window) */
     background: rgb(255 253 248 / 0.6);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -116,13 +117,14 @@
   }
   .zine-btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-foreground px-4 font-bold shadow-hard-sm;
+    color: var(--foreground); /* default ink so paper buttons stay readable inside white-text areas; text-* utilities override */
     transition: transform 150ms var(--ease-signature), box-shadow 150ms var(--ease-signature);
   }
   .zine-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--foreground); }
   .zine-btn:active { transform: translate(2px, 2px); box-shadow: none; }
   .zine-btn:disabled { @apply pointer-events-none opacity-50; }
   .zine-input { @apply w-full rounded-lg border-2 border-foreground bg-card px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-ring/40; }
-  .sticker { @apply inline-flex items-center gap-1 rounded-full border-2 border-foreground px-2.5 py-0.5 text-xs font-bold; }
+  .sticker { @apply inline-flex items-center gap-1 rounded-full border-2 border-foreground px-2.5 py-0.5 text-xs font-bold; color: var(--foreground); } /* default ink, like buttons; text-* utilities override */
 }
 
 @media (prefers-reduced-motion: reduce) {
