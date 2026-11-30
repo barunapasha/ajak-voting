@@ -88,7 +88,8 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
     <div>
       {/* canvas is transparent, so the site photo shows through behind the posters */}
       {/* stage taller than the cards (0.68) so the liquid bend never touches the edge and clips */}
-      <div ref={stage} className="h-[420px] md:h-[500px]">
+      {/* desktop height scales with the screen so the whole section fits inside the hero window */}
+      <div ref={stage} className="h-[360px] md:h-[clamp(250px,40vh,430px)]">
         {srcs && (
           <FlexCarousel
             preset="liquid"
@@ -106,7 +107,7 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
       </div>
 
       {/* ticket stub: counter | perforation | event facts | CTA */}
-      <article className="zine-card mx-auto mt-6 flex max-w-3xl flex-col overflow-hidden md:flex-row" aria-live="polite">
+      <article className="zine-card mx-auto mt-3 flex max-w-3xl flex-col overflow-hidden md:flex-row" aria-live="polite">
         <div className="flex items-center gap-3 bg-secondary px-6 py-4 md:flex-col md:justify-center md:gap-0 md:px-7">
           <span className="font-display text-5xl font-extrabold leading-none tabular-nums">{pad(index + 1)}</span>
           <span className="text-sm font-bold text-foreground/70">dari {pad(events.length)}</span>
@@ -131,14 +132,14 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
         </div>
       </article>
 
-      <div className="mx-auto mt-5 flex max-w-xs items-center gap-3">
-        <button onClick={() => step("ArrowLeft")} aria-label="Event sebelumnya" className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-card shadow-hard-sm active:translate-y-0.5 active:shadow-none">
+      <div className="mx-auto mt-3 flex max-w-xs items-center gap-3">
+        <button onClick={() => step("ArrowLeft")} aria-label="Event sebelumnya" className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-card text-foreground shadow-hard-sm active:translate-y-0.5 active:shadow-none">
           <ChevronLeft className="size-5" />
         </button>
         <div className="h-2 flex-1 overflow-hidden rounded-full border-2 border-foreground bg-card" aria-hidden>
           <div className="h-full bg-foreground transition-[width] duration-300 ease-out" style={{ width: `${((index + 1) / events.length) * 100}%` }} />
         </div>
-        <button onClick={() => step("ArrowRight")} aria-label="Event berikutnya" className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-card shadow-hard-sm active:translate-y-0.5 active:shadow-none">
+        <button onClick={() => step("ArrowRight")} aria-label="Event berikutnya" className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-card text-foreground shadow-hard-sm active:translate-y-0.5 active:shadow-none">
           <ChevronRight className="size-5" />
         </button>
       </div>

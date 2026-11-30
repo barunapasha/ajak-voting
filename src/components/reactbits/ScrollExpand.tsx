@@ -131,6 +131,8 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
     if (overlayRef.current) {
       const inn = smoothstep(0.68, 1, p);
       overlayRef.current.style.opacity = `${inn}`;
+      // invisible overlay must not catch clicks/wheel (the carousel inside captures wheel) before the window is open
+      overlayRef.current.style.pointerEvents = inn > 0.9 ? 'auto' : 'none';
       overlayRef.current.style.transform = `translate3d(0, ${18 * (1 - inn)}px, 0)`;
     }
   }, []);
@@ -268,7 +270,7 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
             {children ? (
               <div
                 ref={overlayRef}
-                className="absolute inset-0 flex flex-col items-center justify-center text-center p-[6%] opacity-0 [will-change:opacity,transform]"
+                className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 pt-20 pb-6 md:px-8 opacity-0 pointer-events-none [will-change:opacity,transform]"
               >
                 {children}
               </div>
@@ -285,7 +287,8 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
           {scrollHint ? (
             <div
               ref={hintRef}
-              className="absolute inset-x-0 bottom-5 text-center text-[0.8125rem] tracking-[0.02em] text-white/55 pointer-events-none [will-change:opacity,transform]"
+              // ink pill instead of 55% white: the hint sits on the light photo outside the box (was 1.8:1)
+              className="absolute inset-x-0 bottom-6 mx-auto w-fit rounded-full bg-[#141414]/85 px-4 py-1.5 text-center font-sans text-sm font-semibold text-[#f6f1e7] pointer-events-none [will-change:opacity,transform]"
             >
               {scrollHint}
             </div>

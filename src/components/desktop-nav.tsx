@@ -8,7 +8,8 @@ type Link = { href: string; label: string };
 export function DesktopNav({ links }: { links: Link[] }) {
   const pathname = usePathname();
   const router = useRouter();
-  const active = Math.max(0, links.findIndex((l) => (l.href === "/" ? pathname === "/" || pathname.startsWith("/voting") : pathname.startsWith(l.href))));
+  // homepage → brand item; /voting and every arena → "Voting"; otherwise the matching section
+  const active = Math.max(0, links.findIndex((l) => (l.href === "/" ? pathname === "/" : pathname.startsWith(l.href))));
 
   return (
     <GooeyNav

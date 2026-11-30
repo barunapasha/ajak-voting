@@ -69,6 +69,13 @@ export function SignIn2() {
         <button disabled={busy} className="zine-btn mt-5 w-full bg-primary text-primary-foreground">
           {busy ? "Sebentar…" : mode === "in" ? "Masuk" : "Daftar & ambil 10 suara"}
         </button>
+        {mode === "up" && (
+          // the footer is hidden on /login, so the legal links live where the account is created
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Dengan mendaftar kamu setuju dengan <a href="/syarat" className="font-semibold underline">Syarat</a> dan{" "}
+            <a href="/privasi" className="font-semibold underline">Privasi</a>.
+          </p>
+        )}
         <button type="button" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(""); }} className="mt-4 text-sm font-semibold underline underline-offset-4">
           {mode === "in" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
         </button>
