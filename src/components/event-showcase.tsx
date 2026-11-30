@@ -112,15 +112,19 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
           <span className="font-display text-5xl font-extrabold leading-none tabular-nums">{pad(index + 1)}</span>
           <span className="text-sm font-bold text-foreground/70">dari {pad(events.length)}</span>
         </div>
-        <div className="flex flex-1 flex-col gap-3 border-t-2 border-dashed border-foreground p-5 md:border-l-2 md:border-t-0 md:p-6">
+        {/* centred so a 1-line title sits mid-ticket instead of leaving a gap below */}
+        <div className="flex flex-1 flex-col justify-center gap-3 border-t-2 border-dashed border-foreground p-5 md:border-l-2 md:border-t-0 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`sticker ${open ? "bg-mint" : "bg-muted"}`}>
               {open && <span className="size-2 rounded-full bg-success" aria-hidden />}
               {open ? "Buka" : "Selesai"}
             </span>
-            <span className="text-sm font-semibold text-muted-foreground">{e.organizer}</span>
+            <span className="text-sm font-semibold text-foreground/80">{e.organizer}</span>
           </div>
-          <h3 className="text-2xl font-extrabold md:text-3xl">{e.title}</h3>
+          {/* always 2 lines tall so the ticket (and the pager under it) never jumps between events */}
+          <h3 className="line-clamp-2 min-h-[2.4em] text-2xl font-extrabold leading-[1.2] md:text-3xl" title={e.title}>
+            {e.title}
+          </h3>
           <p className="text-sm font-semibold">
             {num(e.total)} suara · {e.candidates} kandidat · {e.location} · {open ? "tutup" : "selesai"} {when(e.ends_at)} WIB
           </p>

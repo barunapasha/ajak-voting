@@ -5,10 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/safe-next";
 
 export function SignIn2() {
   const router = useRouter();
-  const next = useSearchParams().get("next") || "/";
+  const next = safeNext(useSearchParams().get("next")); // no open redirect to other sites
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -39,6 +40,16 @@ export function SignIn2() {
     router.refresh();
   }
 
+  async function forgot() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Isi email akunmu dulu, lalu tekan Lupa kata sandi.");
+    setError("");
+    setBusy(true);
+    const { error } = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset` });
+    setBusy(false);
+    if (error) return setError(error.message);
+    toast.success("Tautan atur ulang kata sandi sudah dikirim ke email kamu.");
+  }
+
   return (
     <div className="flex min-h-[70vh] w-full items-center justify-center">
       <form onSubmit={submit} className="zine-card flex w-full max-w-sm flex-col items-center p-8">
@@ -64,6 +75,11 @@ export function SignIn2() {
             <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input className="zine-input pl-10" placeholder="Kata sandi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "in" ? "current-password" : "new-password"} />
           </label>
+          {mode === "in" && (
+            <button type="button" onClick={forgot} disabled={busy} className="self-end text-xs font-semibold underline underline-offset-4">
+              Lupa kata sandi?
+            </button>
+          )}
           {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
         </div>
         <button disabled={busy} className="zine-btn mt-5 w-full bg-primary text-primary-foreground">

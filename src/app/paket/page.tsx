@@ -8,6 +8,7 @@ export default async function PaketPage() {
   const { data } = await supabase
     .from("products")
     .select("id,kind,name,description,price,vote_credit")
+    .eq("active", true) // explicit: admins can read inactive products (migration-02), shoppers must never see them
     .order("price");
   const all = (data ?? []) as VotePackage[];
   return (

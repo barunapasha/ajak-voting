@@ -12,6 +12,8 @@ const SLOTS = [
 ];
 
 export function Podium({ ranked }: { ranked: Ranked[] }) {
+  // competition ranking: equal scores share a rank (1, 1, 3…), so a tie never crowns one person
+  const rankOf = (total: number) => 1 + ranked.filter((r) => r.total > total).length;
   return (
     <div className="grid grid-cols-3 items-end gap-2 sm:gap-4">
       {SLOTS.map((s, i) => {
@@ -26,9 +28,14 @@ export function Podium({ ranked }: { ranked: Ranked[] }) {
           >
             {c ? (
               <>
-                <span className={`sticker mb-2 ${s.rank === 1 ? "rotate-[-4deg] bg-primary text-primary-foreground" : "bg-card"}`}>
-                  {s.rank === 1 && <Crown className="size-3.5" />}Juara {s.rank}
-                </span>
+                {/* a rank badge (and the crown) only once that candidate actually has votes */}
+                {c.total > 0 ? (
+                  <span className={`sticker mb-2 ${rankOf(c.total) === 1 ? "rotate-[-4deg] bg-primary text-primary-foreground" : "bg-card"}`}>
+                    {rankOf(c.total) === 1 && <Crown className="size-3.5" />}Juara {rankOf(c.total)}
+                  </span>
+                ) : (
+                  <span className="sticker mb-2 bg-muted">Belum ada suara</span>
+                )}
                 <p className="line-clamp-2 text-sm font-extrabold sm:text-base">{c.name}</p>
                 <p className="text-xs font-semibold text-muted-foreground">
                   <NumberFlow value={c.total} /> suara

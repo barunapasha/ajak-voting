@@ -13,6 +13,7 @@ import { initialsAvatar } from "@/lib/initials-avatar";
 import { num } from "@/lib/format";
 import { Podium } from "./podium";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
+import { Eye, Share2 } from "lucide-react";
 
 export type Candidate = { id: string; number: number; name: string; tagline: string | null };
 export type Ranked = Candidate & { total: number };
@@ -21,7 +22,10 @@ type Top = { supporter: string; total: number };
 
 export function Arena(props: {
   eventId: string;
+  eventTitle: string;
+  slug: string;
   open: boolean;
+  finished: boolean;
   signedIn: boolean;
   balance: number;
   candidates: Candidate[];
@@ -49,6 +53,29 @@ export function Arena(props: {
     };
   }, [props.eventId, router]);
 
+  // B4 · live viewers: every open arena tab joins a presence channel under a random key; count = keys present
+  const [viewers, setViewers] = useState(1);
+  useEffect(() => {
+    if (props.finished) return;
+    const supabase = createClient();
+    const ch = supabase.channel(`presence-${props.eventId}`, { config: { presence: { key: crypto.randomUUID() } } });
+    ch.on("presence", { event: "sync" }, () => setViewers(Math.max(1, Object.keys(ch.presenceState()).length))).subscribe((s) => {
+      if (s === "SUBSCRIBED") void ch.track({ at: Date.now() });
+    });
+    return () => {
+      void supabase.removeChannel(ch);
+    };
+  }, [props.eventId, props.finished]);
+
+  // B2 · share sheet on phones, copy-link fallback on desktop
+  async function share(c?: Candidate) {
+    const url = `${location.origin}/voting/${props.slug}`;
+    const text = c ? `Dukung ${c.name} di ${props.eventTitle} lewat AJAK·VOTE` : `Hasil ${props.eventTitle} di AJAK·VOTE`;
+    if (navigator.share) return navigator.share({ title: props.eventTitle, text, url }).catch(() => {});
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    toast.success("Tautan disalin. Tinggal tempel di WhatsApp atau IG.");
+  }
+
   const ranked: Ranked[] = useMemo(
     () =>
       props.candidates
@@ -57,6 +84,8 @@ export function Arena(props: {
     [props.candidates, props.totals, bump],
   );
   const grand = ranked.reduce((a, c) => a + c.total, 0);
+  const supporterCount = new Set(Object.values(props.supportersByCandidate).flat()).size;
+  const topTied = ranked[0]?.total > 0 ? ranked.filter((c) => c.total === ranked[0].total) : [];
   const nameOf = (id: string) => props.candidates.find((c) => c.id === id)?.name ?? "";
 
   return (
@@ -74,12 +103,49 @@ export function Arena(props: {
         </div>
       )}
 
+      {/* A7 · results view once the event has ended */}
+      {props.finished && (
+        <section aria-labelledby="hasil" className="zine-card overflow-hidden">
+          <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-8">
+            <div>
+              <h2 id="hasil" className="text-2xl font-extrabold md:text-3xl">Hasil akhir</h2>
+              {topTied.length > 1 ? (
+                // shared top score: report the tie instead of crowning whoever sorts first
+                <p className="mt-2 text-lg">
+                  <b>Hasil imbang</b> antara {topTied.map((c) => c.name).join(", ")} ({num(topTied[0].total)} suara masing-masing) · total {num(grand)} suara · {num(supporterCount)} pendukung.
+                </p>
+              ) : ranked[0] && ranked[0].total > 0 ? (
+                <p className="mt-2 text-lg">
+                  <b>Juara: {ranked[0].name}</b> dengan {num(ranked[0].total)} suara dari total {num(grand)} suara · {num(supporterCount)} pendukung.
+                </p>
+              ) : (
+                <p className="mt-2 text-lg">Event ini selesai tanpa suara.</p>
+              )}
+            </div>
+            <button type="button" onClick={() => share()} className="zine-btn shrink-0 bg-card">
+              <Share2 className="size-4" aria-hidden /> Bagikan hasil
+            </button>
+          </div>
+        </section>
+      )}
+
       <section className="zine-card p-5 md:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-extrabold">Podium sementara</h2>
-          <span className="sticker bg-mint">
-            <span className="size-2 rounded-full bg-success" aria-hidden /> Live · <NumberFlow value={grand} /> suara
-          </span>
+          <h2 className="text-2xl font-extrabold">{props.finished ? "Podium akhir" : "Podium sementara"}</h2>
+          <div className="flex flex-wrap gap-2">
+            {props.finished ? (
+              <span className="sticker bg-muted">Final · {num(grand)} suara</span>
+            ) : (
+              <>
+                <span className="sticker bg-card" aria-live="polite">
+                  <Eye className="size-3.5" aria-hidden /> {num(viewers)} menonton
+                </span>
+                <span className="sticker bg-mint">
+                  <span className="size-2 rounded-full bg-success" aria-hidden /> Live · <NumberFlow value={grand} /> suara
+                </span>
+              </>
+            )}
+          </div>
         </div>
         <Podium ranked={ranked} />
       </section>
@@ -118,9 +184,18 @@ export function Arena(props: {
                       <AvatarCircles numPeople={Math.max(0, sup.length - 4)} avatarUrls={sup.slice(0, 4).map((n) => ({ imageUrl: initialsAvatar(n), profileUrl: "#" }))} />
                     )}
                   </div>
-                  <button disabled={!props.open} onClick={() => setTarget(c)} className="zine-btn bg-primary text-primary-foreground sm:w-36">
-                    Beri suara
-                  </button>
+                  <div className="flex gap-2 sm:shrink-0">
+                    {props.finished ? (
+                      <span className="sticker min-h-11 flex-1 justify-center bg-muted px-4 text-sm sm:w-36">Voting ditutup</span>
+                    ) : (
+                      <button disabled={!props.open} onClick={() => setTarget(c)} className="zine-btn flex-1 bg-primary text-primary-foreground sm:w-36">
+                        Beri suara
+                      </button>
+                    )}
+                    <button type="button" onClick={() => share(c)} className="zine-btn bg-card px-3" aria-label={`Bagikan dukungan untuk ${c.name}`}>
+                      <Share2 className="size-4" aria-hidden />
+                    </button>
+                  </div>
                 </motion.article>
                 </div>
               );
