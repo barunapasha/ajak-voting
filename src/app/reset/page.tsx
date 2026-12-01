@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { firstError, passwordSchema } from "@/lib/schemas";
 
 // Landing page for the "Lupa kata sandi" email link: the link signs the user in, then they pick a new password.
 export default function ResetPage() {
@@ -26,7 +27,8 @@ export default function ResetPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return setError("Kata sandi minimal 8 karakter.");
+    const err = firstError(passwordSchema.safeParse(password));
+    if (err) return setError(err);
     setError("");
     setBusy(true);
     const { error } = await createClient().auth.updateUser({ password });

@@ -6,6 +6,7 @@ import { Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/safe-next";
+import { firstError, signInSchema, signUpSchema } from "@/lib/schemas";
 
 export function SignIn2() {
   const router = useRouter();
@@ -19,9 +20,8 @@ export function SignIn2() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Email belum valid.");
-    if (password.length < 8) return setError("Kata sandi minimal 8 karakter.");
-    if (mode === "up" && !name.trim()) return setError("Isi nama kamu, ini tampil di feed dukungan.");
+    const err = firstError((mode === "up" ? signUpSchema : signInSchema).safeParse({ email, password, name }));
+    if (err) return setError(err);
     setError("");
     setBusy(true);
     const supabase = createClient();
@@ -41,7 +41,7 @@ export function SignIn2() {
   }
 
   async function forgot() {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Isi email akunmu dulu, lalu tekan Lupa kata sandi.");
+    if (!signInSchema.shape.email.safeParse(email).success) return setError("Isi email akunmu dulu, lalu tekan Lupa kata sandi.");
     setError("");
     setBusy(true);
     const { error } = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset` });

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { firstError, proofFileSchema } from "@/lib/schemas";
 
 export function ProofUpload({ orderId, userId }: { orderId: string; userId: string }) {
   const router = useRouter();
@@ -12,8 +13,8 @@ export function ProofUpload({ orderId, userId }: { orderId: string; userId: stri
 
   async function upload() {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return toast.error("Maksimal 5 MB.");
-    if (!/^image\/|application\/pdf/.test(file.type)) return toast.error("Gunakan JPG, PNG, atau PDF.");
+    const err = firstError(proofFileSchema.safeParse(file));
+    if (err) return toast.error(err);
     setBusy(true);
     const supabase = createClient();
     const path = `${userId}/${orderId}-${Date.now()}.${file.name.split(".").pop()}`;
@@ -30,8 +31,8 @@ export function ProofUpload({ orderId, userId }: { orderId: string; userId: stri
       <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-foreground bg-card p-6 text-center hover:bg-muted">
         <Upload className="size-6" />
         <span className="font-semibold">{file ? file.name : "Pilih bukti pembayaran"}</span>
-        <span className="text-xs text-muted-foreground">JPG, PNG, atau PDF · maks 5 MB</span>
-        <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <span className="text-xs text-muted-foreground">JPG, PNG, WEBP, atau PDF · maks 5 MB</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
       <button disabled={!file || busy} onClick={upload} className="zine-btn w-full bg-primary text-primary-foreground">{busy ? "Mengunggah…" : "Kirim bukti"}</button>
     </div>

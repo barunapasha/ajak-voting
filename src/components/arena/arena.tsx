@@ -11,6 +11,7 @@ import { Marquee } from "@/components/ui/marquee";
 import { AvatarCircles } from "@/components/ui/avatar-circles";
 import { initialsAvatar } from "@/lib/initials-avatar";
 import { num } from "@/lib/format";
+import { firstError, voteSchema } from "@/lib/schemas";
 import { Podium } from "./podium";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
 import { Eye, Share2 } from "lucide-react";
@@ -275,9 +276,11 @@ function VoteDialog({ candidate, balance, signedIn, onClose, onDone }: { candida
   }, [onClose]);
 
   function send() {
+    const v = voteSchema(balance).safeParse({ amount, message });
+    if (!v.success) return toast.error(firstError(v));
     setBusy(true);
     const p = (async () => {
-      const { error } = await createClient().rpc("cast_vote", { p_candidate: candidate.id, p_amount: amount, p_message: message });
+      const { error } = await createClient().rpc("cast_vote", { p_candidate: candidate.id, p_amount: v.data.amount, p_message: v.data.message });
       if (error) throw error;
     })();
     toast.promise(p, {
