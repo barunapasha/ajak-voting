@@ -9,7 +9,7 @@ export const revalidate = 0;
 export default async function Home() {
   const { supabase, user } = await getSession();
   const nowIso = new Date().toISOString();
-  // homepage carousel = "vote now": open events only, closing soonest first. Full archive + search live on /voting.
+  // open events only, closing soonest first; the full archive is /voting
   const [{ data: events }, { data: totals }] = await Promise.all([
     supabase.from("events").select("id,slug,title,organizer,location,ends_at,cover_url").gt("ends_at", nowIso).order("ends_at"),
     supabase.from("candidate_totals").select("event_id,total"),
@@ -20,18 +20,15 @@ export default async function Home() {
   const votesSent = (totals ?? []).reduce((a, t) => a + t.total, 0);
 
   return (
-    // the hero window opens into this event section (desktop), so the homepage is just hero → events
     <HeroExpand>
       <div aria-labelledby="event-title" className="space-y-3">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 id="event-title" className="text-4xl font-extrabold md:text-5xl">Event voting</h2>
-            {/* real numbers from the database, not marketing claims */}
             <p className="mt-2 font-semibold">
               {openCount} event sedang buka · {num(votesSent)} suara sudah dikirim. Pilih event, lalu kirim dukunganmu.
             </p>
           </div>
-          {/* search lives on /voting now; actions sit on the right where the search used to be */}
           <div className="flex flex-col gap-2 md:items-end">
             <div className="flex flex-wrap gap-2 md:justify-end">
               <Link href="/paket" className="zine-btn bg-primary text-primary-foreground">Beli paket suara</Link>

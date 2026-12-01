@@ -42,7 +42,6 @@ export function Arena(props: {
   useEffect(() => setBump(null), [props.totals]);
   const balance = props.balance - (bump?.n ?? 0);
 
-  // realtime: any new vote in this event -> re-fetch server data (totals, feed, balance)
   useEffect(() => {
     const supabase = createClient();
     const ch = supabase
@@ -54,7 +53,7 @@ export function Arena(props: {
     };
   }, [props.eventId, router]);
 
-  // B4 · live viewers: every open arena tab joins a presence channel under a random key; count = keys present
+  // each open tab joins presence under a random key; viewers = keys present
   const [viewers, setViewers] = useState(1);
   useEffect(() => {
     if (props.finished) return;
@@ -68,7 +67,7 @@ export function Arena(props: {
     };
   }, [props.eventId, props.finished]);
 
-  // B2 · share sheet on phones, copy-link fallback on desktop
+  // share sheet on phones, copy-link fallback on desktop
   async function share(c?: Candidate) {
     const url = `${location.origin}/voting/${props.slug}`;
     const text = c ? `Dukung ${c.name} di ${props.eventTitle} lewat AJAK·VOTE` : `Hasil ${props.eventTitle} di AJAK·VOTE`;
@@ -104,14 +103,13 @@ export function Arena(props: {
         </div>
       )}
 
-      {/* A7 · results view once the event has ended */}
       {props.finished && (
         <section aria-labelledby="hasil" className="zine-card overflow-hidden">
           <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-8">
             <div>
               <h2 id="hasil" className="text-2xl font-extrabold md:text-3xl">Hasil akhir</h2>
               {topTied.length > 1 ? (
-                // shared top score: report the tie instead of crowning whoever sorts first
+                // shared top score is a tie, not a winner
                 <p className="mt-2 text-lg">
                   <b>Hasil imbang</b> antara {topTied.map((c) => c.name).join(", ")} ({num(topTied[0].total)} suara masing-masing) · total {num(grand)} suara · {num(supporterCount)} pendukung.
                 </p>
@@ -154,7 +152,7 @@ export function Arena(props: {
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <section aria-labelledby="kandidat" className="space-y-3">
           <h2 id="kandidat" className="text-2xl font-extrabold">Kandidat</h2>
-          {/* GSAP staggers the plain wrappers in once; framer keeps the inner article for live re-ranking (no shared transform) */}
+          {/* GSAP animates the wrapper, framer the inner article: they must not share a transform */}
           <AnimatedContent stagger={0.08} distance={36} duration={0.6} blur={6} className="space-y-3">
           <LayoutGroup>
             {ranked.map((c, i) => {
@@ -271,7 +269,7 @@ function VoteDialog({ candidate, balance, signedIn, onClose, onDone }: { candida
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      opener?.focus(); // return focus to the "Beri suara" button that opened it
+      opener?.focus(); // return focus to the button that opened it
     };
   }, [onClose]);
 

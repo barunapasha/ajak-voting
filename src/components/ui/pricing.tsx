@@ -1,6 +1,5 @@
 "use client";
-// Adapted from 21st.dev "simple pricing": monthly/annual toggle + feature lists removed (votes aren't subscriptions);
-// keeps the spring-in cards, NumberFlow price and "popular" badge.
+// Adapted from 21st.dev "simple pricing".
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -17,7 +16,7 @@ export function Pricing({ plans, signedIn }: { plans: VotePackage[]; signedIn: b
   const [busy, setBusy] = useState<string | null>(null);
   // base rate = the dearest per-vote price (smallest package); bigger packages show the difference as bonus
   const base = Math.max(...plans.filter((p) => p.kind === "ballot").map((p) => p.price / Math.max(1, p.vote_credit)));
-  // highlight a verifiable fact (lowest price per vote), not an invented "best seller"
+  // badge marks a verifiable fact (lowest price per vote), not an invented best seller
   const ballots = plans.filter((p) => p.kind === "ballot");
   const popular = ballots.length > 1 ? ballots.reduce((a, b) => (b.price / b.vote_credit < a.price / a.vote_credit ? b : a)).id : undefined;
 
@@ -50,7 +49,7 @@ export function Pricing({ plans, signedIn }: { plans: VotePackage[]; signedIn: b
                 Paling hemat per suara
               </span>
             )}
-            {/* hover lift lives on the card, not the motion wrapper, so it can't fight the entrance transform */}
+            {/* hover lift on the card, not the motion wrapper, so it can't fight the entrance transform */}
             <SpotlightCard
               theme="light"
               spotlightColor={isPopular ? "#d9381c" : "#ffd23f"}

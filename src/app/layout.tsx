@@ -6,7 +6,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { RouteGate } from "@/components/route-gate";
 import "./globals.css";
 
-// body: Schibsted Grotesk (editorial grotesk, fits the zine) - display: Bricolage Grotesque
 const body = Schibsted_Grotesk({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], weight: ["600", "800"] });
 
@@ -19,7 +18,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="id">
       <body className={`${body.variable} ${bricolage.variable} font-sans antialiased`}>
-        {/* admin has its own sidebar layout, so the public nav/footer step aside there */}
         <RouteGate hidePrefix={["/admin"]}>
           <SiteNav />
         </RouteGate>

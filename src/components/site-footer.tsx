@@ -20,7 +20,6 @@ export async function SiteFooter() {
     .slice(0, 4);
 
   return (
-    // transparent: the fixed body photo runs behind the footer too, so the page reads as one surface
     <footer className="mt-20 border-t-2 border-foreground pb-24 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.5fr_1fr] md:px-8">
         <section aria-labelledby="kabar">

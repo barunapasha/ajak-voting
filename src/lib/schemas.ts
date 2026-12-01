@@ -57,7 +57,6 @@ const fileSchema = (types: string[], mb: number, label: string) =>
 export const proofFileSchema = fileSchema(["image/jpeg", "image/png", "image/webp", "application/pdf"], 5, "Bukti bayar");
 export const coverFileSchema = fileSchema(["image/jpeg", "image/png", "image/webp"], 3, "Cover");
 
-/** First issue message of a failed safeParse, else null. */
 export function firstError(r: { success: boolean; error?: z.ZodError }): string | null {
   return r.success ? null : (r.error?.issues[0]?.message ?? "Data belum valid.");
 }

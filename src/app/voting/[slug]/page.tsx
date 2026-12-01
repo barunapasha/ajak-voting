@@ -9,7 +9,6 @@ import { ArrowLeft } from "lucide-react";
 
 export const revalidate = 0;
 
-// share previews (WhatsApp/IG/X) use the event title; the image comes from opengraph-image.tsx
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const supabase = await createClient();
@@ -42,7 +41,7 @@ export default async function VotingPage({ params }: { params: Promise<{ slug: s
   const now = new Date();
   const open = now >= new Date(event.starts_at) && now <= new Date(event.ends_at);
   const finished = now > new Date(event.ends_at);
-  // same colour as this event's card on /voting (C1); finished events go muted
+  // same colour as the event's /voting card; muted once finished
   const a = finished ? MUTED : accentFor(event.slug);
 
   return (

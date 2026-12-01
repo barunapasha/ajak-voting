@@ -6,7 +6,6 @@ import { VerifyButtons } from "./verify-buttons";
 import { ArrowLeft } from "lucide-react";
 import { CandidateDelete, CandidateForm, EventsManager, ProductForm, ProductToggle, type CandidateRow, type EventRow, type ProductRow } from "./admin-forms";
 
-// Admin sections (one per sidebar page). Plain tables: zebra rows, sticky header, compact cells.
 type SB = Awaited<ReturnType<typeof getSession>>["supabase"];
 const when = (d: string) => new Date(d).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" });
 const TABLE = "w-full text-left text-sm [&_tbody_tr:nth-child(even)]:bg-muted/50 [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_th]:py-2.5";
@@ -22,7 +21,6 @@ function Head({ title, children }: { title: string; children?: React.ReactNode }
 }
 
 export async function Payments({ supabase }: { supabase: SB }) {
-  // A6: buyer name via profiles (admin-read policy from migration-02)
   const { data: orders } = await supabase
     .from("orders")
     .select("id,user_id,amount,status,vote_credit,proof_url,created_at,products(name),profiles(name)")
@@ -66,7 +64,6 @@ export async function Payments({ supabase }: { supabase: SB }) {
 
 export async function Events({ supabase }: { supabase: SB }) {
   const { data: events } = await supabase.from("events").select("id,slug,title,description,organizer,location,starts_at,ends_at,cover_url").order("ends_at", { ascending: false });
-  // list first; create/edit open in a modal (EventsManager)
   return (
     <section className="space-y-4">
       <EventsManager events={(events ?? []) as EventRow[]} />
@@ -78,7 +75,6 @@ export async function Candidates({ supabase, eventId, editId }: { supabase: SB; 
   const { data: events } = await supabase.from("events").select("id,title,ends_at").order("ends_at", { ascending: false });
   const current = (events ?? []).find((e) => e.id === eventId);
 
-  // step 1: no event chosen yet → list events, admin picks one
   if (!current) {
     const { data: allCands } = await supabase.from("candidates").select("event_id");
     const countOf = (id: string) => (allCands ?? []).filter((c) => c.event_id === id).length;
@@ -109,7 +105,6 @@ export async function Candidates({ supabase, eventId, editId }: { supabase: SB; 
     );
   }
 
-  // step 2: CRUD for the chosen event
   const [{ data: cands }, { data: totals }] = await Promise.all([
     supabase.from("candidates").select("id,event_id,number,name,tagline").eq("event_id", current.id).order("number"),
     supabase.from("candidate_totals").select("candidate_id,total").eq("event_id", current.id),

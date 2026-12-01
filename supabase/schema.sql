@@ -2,7 +2,7 @@
 -- Votes live in a ledger (same model as ajakmain: registration_bonus +10 ...).
 -- New sources: ballot_purchase, product_bonus. Spending goes through cast_vote() only.
 
--- ---------- tables ----------
+-- tables
 create table public.profiles (
   id uuid primary key references auth.users on delete cascade,
   name text not null default 'Member',
@@ -78,7 +78,7 @@ create table public.votes (
 );
 create index on public.votes (event_id, created_at desc);
 
--- ---------- read models ----------
+-- read models
 create view public.candidate_totals as
   select c.id as candidate_id, c.event_id, coalesce(sum(v.amount), 0)::int as total
   from public.candidates c left join public.votes v on v.candidate_id = c.id
@@ -97,7 +97,7 @@ create view public.my_balance with (security_invoker = true) as
   select user_id, coalesce(sum(delta), 0)::int as balance
   from public.vote_ledger group by user_id;
 
--- ---------- signup: profile + 10 vote bonus (mirrors ajakmain) ----------
+-- signup: profile + 10 vote bonus
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -108,7 +108,7 @@ end $$;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ---------- RPCs (all writes go through these) ----------
+-- RPCs: all writes go through these
 create function public.create_order(p_product uuid, p_qty int) returns public.orders
 language plpgsql security definer set search_path = public as $$
 declare pr products; o orders; code int := 1 + floor(random() * 999)::int;
@@ -157,7 +157,7 @@ begin
   return bal - p_amount;
 end $$;
 
--- ---------- RLS: public reads, own rows, no direct writes ----------
+-- RLS: public reads, own rows, no direct writes
 alter table public.profiles enable row level security;
 alter table public.events enable row level security;
 alter table public.candidates enable row level security;

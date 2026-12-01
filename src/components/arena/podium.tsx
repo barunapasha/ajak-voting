@@ -28,7 +28,6 @@ export function Podium({ ranked }: { ranked: Ranked[] }) {
           >
             {c ? (
               <>
-                {/* a rank badge (and the crown) only once that candidate actually has votes */}
                 {c.total > 0 ? (
                   <span className={`sticker mb-2 ${rankOf(c.total) === 1 ? "rotate-[-4deg] bg-primary text-primary-foreground" : "bg-card"}`}>
                     {rankOf(c.total) === 1 && <Crown className="size-3.5" />}Juara {rankOf(c.total)}

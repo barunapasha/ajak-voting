@@ -2,25 +2,25 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Campus Zine — light, paper + ink + sticker colors. Names follow shadcn so every component picks them up. */
+/* Campus Zine palette; shadcn token names so every component picks them up. */
 :root {
   --radius: 0.875rem;
-  --background: #f6f1e7;      /* paper */
-  --foreground: #141414;      /* ink */
+  --background: #f6f1e7;
+  --foreground: #141414;
   --card: #fffdf8;
   --card-foreground: #141414;
   --popover: #fffdf8;
   --popover-foreground: #141414;
-  --primary: #d9381c;         /* tomato: buy / vote CTAs (4.6:1 with white) */
+  --primary: #d9381c;         /* 4.6:1 with white */
   --primary-foreground: #ffffff;
-  --secondary: #ffd23f;       /* sticker yellow */
+  --secondary: #ffd23f;
   --secondary-foreground: #141414;
-  --accent: #2f6bff;          /* sticker blue */
+  --accent: #2f6bff;
   --accent-foreground: #ffffff;
   --muted: #ece5d6;
   --muted-foreground: #5b554a;
-  --destructive: #b91c2e;     /* darkened: #d7263d was 4.4:1 on paper */
-  --success: #157a3f;         /* darkened: #1f9d55 was 3.4:1 on paper */
+  --destructive: #b91c2e;     /* ≥4.5:1 on paper */
+  --success: #157a3f;         /* ≥4.5:1 on paper */
   --warning: #f59e0b;
   --border: #141414;
   --input: #141414;
@@ -28,7 +28,6 @@
   --pink: #ff8fc7;
   --mint: #7ee0b5;
 
-  /* motion-design: corporate base, playful overshoot only for vote moments */
   --ease-signature: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -79,14 +78,13 @@
   * { @apply border-border outline-ring/50; }
   body {
     @apply text-foreground;
-    /* user-supplied photo, tinted with paper so ink text stays readable; it is what the glass nav refracts */
+    /* paper tint keeps ink text readable over the photo */
     background: linear-gradient(rgb(246 241 231 / 0.62), rgb(246 241 231 / 0.62)), url("/background.jpeg") center / cover fixed, var(--background);
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
   p { text-wrap: pretty; }
-  /* browser surfaces carry the palette too */
   ::selection { background: var(--secondary); color: var(--foreground); }
-  /* clip (not hidden) stops 100vw full-bleed sections from adding sideways scroll without breaking position: sticky */
+  /* clip, not hidden: stops 100vw sideways scroll without breaking position: sticky */
   html, body { overflow-x: clip; }
   html { caret-color: var(--primary); accent-color: var(--primary); scrollbar-color: var(--foreground) var(--muted); }
   a { text-underline-offset: 4px; }
@@ -94,11 +92,10 @@
 }
 
 @layer components {
-  /* content boxes are liquid glass (user choice). Tint 0.6 + darker muted ink keep text ≥4.5:1
-     even over the dark olive part of the photo; the mock's 0.38 only passed over the light sky. */
+  /* tint 0.6 + darker muted ink keep text ≥4.5:1 over the darkest part of the photo */
   .zine-card {
     @apply rounded-2xl;
-    color: var(--foreground); /* glass cards stay ink even inside white-text areas (hero window) */
+    color: var(--foreground);
     background: rgb(255 253 248 / 0.6);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -107,8 +104,7 @@
   }
   .zine-card .text-muted-foreground { color: #3f3a32; }
 
-  /* Admin = plain work area: solid surfaces, thin borders, no glass/hard shadows/hover jumps.
-     Scoped to .admin so the public site keeps its zine look. */
+  /* admin: plain solid surfaces, scoped so the public site keeps the zine look */
   .admin { --border: #c9c1b1; }
   .admin .zine-card {
     background: var(--card);
@@ -121,11 +117,10 @@
   .admin .zine-btn { min-height: 2.5rem; border-width: 1px; border-color: #8a8378; border-radius: 0.5rem; box-shadow: none; }
   .admin .zine-btn:hover { transform: none; box-shadow: none; filter: brightness(0.96); }
   .admin .zine-btn:active { transform: none; }
-  .admin .zine-input { border-width: 1px; border-color: #8a8378; } /* 3.5:1 control edge on white */
+  .admin .zine-input { border-width: 1px; border-color: #8a8378; } /* ≥3:1 control edge on white */
   .admin .sticker { border-width: 1px; }
-  /* liquid glass: blurred + saturated backdrop, bright top edge, soft lift */
   .glass {
-    /* 0.72 keeps nav text ≥4.5:1 even when the capsule floats over the dark showcase */
+    /* 0.72 keeps nav text ≥4.5:1 over the dark showcase */
     background: rgb(255 253 248 / 0.72);
     backdrop-filter: blur(16px) saturate(170%);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
@@ -134,7 +129,7 @@
   }
   .zine-btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-foreground px-4 font-bold shadow-hard-sm;
-    color: var(--foreground); /* default ink so paper buttons stay readable inside white-text areas; text-* utilities override */
+    color: var(--foreground); /* default ink so buttons stay readable inside white-text areas */
     transition: transform 150ms var(--ease-signature), box-shadow 150ms var(--ease-signature);
   }
   .zine-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--foreground); }

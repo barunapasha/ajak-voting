@@ -6,25 +6,19 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 
 const SCROLL = 0.9; // viewport-heights of scroll to fully expand
 
-// First impression: the "Suaramu, jagoanmu." box opens like a window as the page scrolls.
-// Desktop: it opens straight into the event section (children), so the homepage ends there.
-// Phones: one screen can't hold the section + bottom tab bar, so the window opens to a short pitch
-// and the section follows right after.
 export function HeroExpand({ children }: { children: ReactNode }) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   return (
     <>
-      {/* full-bleed: break out of <main>'s column; html has overflow-x: clip so 100vw can't cause sideways scroll */}
       <section aria-labelledby="hero-title" className="relative -mt-[5.5rem] ml-[calc(50%-50vw)] w-screen">
         <h1 id="hero-title" className="sr-only">Suaramu, jagoanmu. Voting kampus AJAK MAIN.</h1>
-        {/* "#event" lands where the window is fully open (desktop) */}
         {isDesktop && <div id="event" aria-hidden className="absolute left-0" style={{ top: `${SCROLL * 100}vh` }} />}
         <ScrollExpand
           useWindowScroll
           src="/background.jpeg"
           alt=""
           title="Suaramu, jagoanmu."
-          scrollHint="Gulir untuk mulai"
+          scrollHint="Scroll untuk membuka event"
           startWidth={isDesktop ? 72 : 88}
           startHeight={46}
           startRadius={28}
@@ -33,7 +27,6 @@ export function HeroExpand({ children }: { children: ReactNode }) {
           scrollDistance={SCROLL}
           holdDistance={isDesktop ? 0.45 : 0.25}
           overlayScrim={isDesktop ? 0.35 : 0.6}
-          // photo dimmed so white text stays readable over the bright sky part
           className="font-display [&_img]:brightness-[0.55] [&_img]:saturate-[1.2]"
         >
           {isDesktop ? (

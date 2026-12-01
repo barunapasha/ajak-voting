@@ -27,7 +27,7 @@ const INKS = [
 const pad = (n: number) => String(n).padStart(2, "0");
 const when = (d: string) => new Date(d).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-// typographic zine poster drawn from the event's real data, used until a real cover photo exists
+// drawn poster, used until the event has a cover photo
 async function drawPoster(e: ShowEvent, i: number) {
   await document.fonts.ready;
   const [bg, ink] = INKS[i % INKS.length];
@@ -86,9 +86,7 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
 
   return (
     <div>
-      {/* canvas is transparent, so the site photo shows through behind the posters */}
-      {/* stage taller than the cards (0.68) so the liquid bend never touches the edge and clips */}
-      {/* desktop height scales with the screen so the whole section fits inside the hero window */}
+      {/* stage taller than the cards (0.68) so the liquid bend never clips */}
       <div ref={stage} className="h-[360px] md:h-[clamp(250px,40vh,430px)]">
         {srcs && (
           <FlexCarousel
@@ -97,7 +95,7 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
             fit="portrait"
             cardHeight={0.68}
             captions={false}
-            captureWheel // user choice: wheel over the posters scrolls the carousel, not the page
+            captureWheel
             focusOnClick={false}
             items={events.map((ev, i) => ({ src: srcs[i], alt: ev.title, title: ev.title }))}
             onChange={setIndex}
@@ -106,13 +104,11 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
         )}
       </div>
 
-      {/* ticket stub: counter | perforation | event facts | CTA */}
       <article className="zine-card mx-auto mt-3 flex max-w-3xl flex-col overflow-hidden md:flex-row" aria-live="polite">
         <div className="flex items-center gap-3 bg-secondary px-6 py-4 md:flex-col md:justify-center md:gap-0 md:px-7">
           <span className="font-display text-5xl font-extrabold leading-none tabular-nums">{pad(index + 1)}</span>
           <span className="text-sm font-bold text-foreground/70">dari {pad(events.length)}</span>
         </div>
-        {/* centred so a 1-line title sits mid-ticket instead of leaving a gap below */}
         <div className="flex flex-1 flex-col justify-center gap-3 border-t-2 border-dashed border-foreground p-5 md:border-l-2 md:border-t-0 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`sticker ${open ? "bg-mint" : "bg-muted"}`}>
@@ -121,7 +117,7 @@ export function EventShowcase({ events }: { events: ShowEvent[] }) {
             </span>
             <span className="text-sm font-semibold text-foreground/80">{e.organizer}</span>
           </div>
-          {/* always 2 lines tall so the ticket (and the pager under it) never jumps between events */}
+          {/* always 2 lines tall so the pager never jumps between events */}
           <h3 className="line-clamp-2 min-h-[2.4em] text-2xl font-extrabold leading-[1.2] md:text-3xl" title={e.title}>
             {e.title}
           </h3>

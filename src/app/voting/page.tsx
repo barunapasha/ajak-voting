@@ -11,7 +11,6 @@ export const metadata = { title: "Semua event voting · AJAK·VOTE" };
 
 type Status = "semua" | "buka" | "selesai";
 type Sort = "tutup" | "suara";
-// each tab lights up in its own sticker color when active
 const STATUS: { id: Status; label: string; active: string }[] = [
   { id: "semua", label: "Semua", active: "bg-secondary" },
   { id: "buka", label: "Buka", active: "bg-mint" },
@@ -30,7 +29,7 @@ export default async function VotingDirectory({ searchParams }: { searchParams: 
   const q = (sp.q ?? "").replace(/[,()%*\\]/g, " ").trim().slice(0, 60);
   const status: Status = sp.status === "buka" || sp.status === "selesai" ? sp.status : "semua";
   const sort: Sort = sp.sort === "suara" ? "suara" : "tutup";
-  // tabs/sort are plain links, so the state lives in the URL (shareable, works without JS)
+  // tabs/sort are links: state lives in the URL
   const href = (p: { q?: string; status?: Status; sort?: Sort }) => {
     const u = new URLSearchParams();
     const qq = p.q ?? q, s = p.status ?? status, o = p.sort ?? sort;
@@ -59,7 +58,6 @@ export default async function VotingDirectory({ searchParams }: { searchParams: 
       open: +new Date(e.ends_at) > now,
       total: rows.reduce((a, r) => a + r.total, 0),
       candidates: rows.length,
-      // a shared top score is a tie, not a winner
       leader:
         lead && lead.total > 0
           ? rows.filter((r) => r.total === lead.total).length > 1
@@ -74,7 +72,6 @@ export default async function VotingDirectory({ searchParams }: { searchParams: 
     .filter((e) => (status === "buka" ? e.open : status === "selesai" ? !e.open : true))
     .sort((a, b) => {
       if (sort === "suara") return b.total - a.total;
-      // open first (closing soonest), then finished (most recent first)
       if (a.open !== b.open) return a.open ? -1 : 1;
       return a.open ? +new Date(a.ends_at) - +new Date(b.ends_at) : +new Date(b.ends_at) - +new Date(a.ends_at);
     });
@@ -137,10 +134,8 @@ export default async function VotingDirectory({ searchParams }: { searchParams: 
           <p className="mt-1 text-muted-foreground">Coba kata lain atau pilih tab lain.</p>
         </div>
       ) : (
-        // the page's one motion moment: cards stagger in once per filter change
         <AnimatedContent key={`${status}-${sort}-${q}`} stagger={0.05} distance={24} duration={0.5} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {list.map((e) => {
-            // finished events get a muted band so open ones stand out while scanning
             const a = e.open ? accentFor(e.slug) : MUTED;
             return (
               <Link key={e.id} href={`/voting/${e.slug}`} className="group block rounded-3xl focus-visible:outline-offset-4">
@@ -162,7 +157,7 @@ export default async function VotingDirectory({ searchParams }: { searchParams: 
                   }
                 >
                   <div className="flex items-center justify-between gap-2 px-5 py-3" style={{ background: a.bg, color: a.ink }}>
-                    {/* own ink colour: the band may set white text (blue/tomato), and the sticker is white */}
+                    {/* own ink: the band may set white text and the sticker is white */}
                     <span className={`sticker text-foreground ${e.open ? "bg-card" : "bg-muted"}`}>
                       {e.open && <span className="size-2 rounded-full bg-success" aria-hidden />}
                       {e.open ? "Buka" : "Selesai"}
@@ -170,7 +165,6 @@ export default async function VotingDirectory({ searchParams }: { searchParams: 
                     <span className="truncate text-sm font-bold">{e.organizer}</span>
                   </div>
                   <div className="flex flex-1 flex-col gap-3 p-5">
-                    {/* title reserves 2 lines so cards in a row line up */}
                     <h2 className="line-clamp-2 min-h-[2.5em] text-xl font-extrabold leading-[1.25] group-hover:underline" title={e.title}>
                       {e.title}
                     </h2>

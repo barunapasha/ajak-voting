@@ -86,7 +86,7 @@ export function SignIn2() {
           {busy ? "Sebentar…" : mode === "in" ? "Masuk" : "Daftar & ambil 10 suara"}
         </button>
         {mode === "up" && (
-          // the footer is hidden on /login, so the legal links live where the account is created
+          // footer is hidden on /login, so legal links live here
           <p className="mt-3 text-center text-xs text-muted-foreground">
             Dengan mendaftar kamu setuju dengan <a href="/syarat" className="font-semibold underline">Syarat</a> dan{" "}
             <a href="/privasi" className="font-semibold underline">Privasi</a>.

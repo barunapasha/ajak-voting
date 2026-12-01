@@ -17,7 +17,6 @@ export async function createClient() {
   });
 }
 
-// current user + profile + vote balance, or nulls when signed out
 export async function getSession() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

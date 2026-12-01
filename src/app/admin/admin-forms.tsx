@@ -18,7 +18,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </label>
 );
 
-// DB constraint names (schema.sql, migration-03) → readable messages
+// constraint names from schema.sql / migration-03
 const dbMessage = (m: string) =>
   m.includes("events_slug_key") ? "Slug sudah dipakai event lain."
   : m.includes("candidates_event_number_key") ? "Nomor kandidat sudah dipakai di event ini."
@@ -96,7 +96,7 @@ export function EventForm({ event, onDone }: { event?: EventRow; onDone: () => v
   );
 }
 
-// Event list first; create/edit happen in a native <dialog> (built-in focus trap, Esc to close, top layer).
+// native <dialog>: built-in focus trap, Esc to close, top layer
 export function EventsManager({ events }: { events: EventRow[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState<EventRow | "new" | null>(null);

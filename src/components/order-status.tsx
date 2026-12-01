@@ -9,7 +9,6 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
   return <span className={`sticker ${TONE[status]}`}>{LABEL[status]}</span>;
 }
 
-// 3-step tracker: ordered -> proof uploaded -> verified
 export function OrderTracker({ status, hasProof }: { status: OrderStatus; hasProof: boolean }) {
   const steps = [
     { t: "Pesanan dibuat", done: true },
@@ -17,7 +16,7 @@ export function OrderTracker({ status, hasProof }: { status: OrderStatus; hasPro
     { t: status === "rejected" ? "Ditolak admin" : "Diverifikasi, suara masuk", done: status !== "pending", bad: status === "rejected" },
   ];
   return (
-    // steps reveal in order so the progress reads as a sequence; role=list keeps list semantics on the div
+    // role=list keeps list semantics on the div
     <AnimatedContent role="list" stagger={0.12} distance={20} duration={0.5} direction="horizontal" className="space-y-3">
       {steps.map((s, i) => (
         <div role="listitem" key={i} className="flex items-center gap-3">

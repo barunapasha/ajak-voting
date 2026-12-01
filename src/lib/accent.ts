@@ -1,5 +1,5 @@
-// Per-event sticker colour, shared by the /voting cards and the arena so an event looks the same everywhere.
-// Text colour per band keeps ≥4.5:1 (white on blue/tomato, ink on the light ones).
+// Per-event colour, shared by /voting cards and the arena.
+// ink per band keeps text ≥4.5:1
 export type Accent = { bg: string; ink: string; glow: string };
 
 export const ACCENTS: Accent[] = [
@@ -11,5 +11,5 @@ export const ACCENTS: Accent[] = [
 ];
 export const MUTED: Accent = { bg: "#ece5d6", ink: "#141414", glow: "#8a8378" };
 
-// stable per event (hash of slug), so the colour never changes between visits or filters
+// hash of slug, so an event's colour never changes
 export const accentFor = (slug: string) => ACCENTS[[...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % ACCENTS.length];

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { createClient } from "@supabase/supabase-js";
 import { accentFor, MUTED } from "@/lib/accent";
 
-// B2 · link preview for WhatsApp / IG / X: zine card with the event, its accent colour and the current leader
+// link preview card for WhatsApp / IG / X
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Event voting di AJAK·VOTE";
@@ -20,10 +20,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     : [{ data: [] }, { data: [] }];
   const total = (totals ?? []).reduce((a, t) => a + t.total, 0);
   const lead = (totals ?? []).reduce<{ candidate_id: string; total: number } | null>((b, t) => (!b || t.total > b.total ? t : b), null);
-  // a shared top score is a tie, not a leader (don't claim someone leads when they don't)
   const tied = !!lead && (totals ?? []).filter((t) => t.total === lead.total).length > 1;
   const leader = lead && lead.total > 0 && !tied ? (cands ?? []).find((c) => c.id === lead.candidate_id)?.name : null;
-  // two subset fonts: Bricolage for the title, Schibsted Grotesk (site body font) for everything else
   const bodyText = `${e?.organizer ?? "AJAK MAIN"} Hasil akhir Voting dibuka Juara Memimpin ${(cands ?? []).map((c) => c.name).join(" ")} Skor masih imbang. Dukung jagoanmu! Jadilah pendukung pertama 0123456789. suara · ${e?.location ?? ""} AJAK·VOTE Suaramu, jagoanmu.`;
   const [display, body, bodyBold] = await Promise.all([
     loadFont("Bricolage Grotesque", 800, e?.title ?? "Event voting"),

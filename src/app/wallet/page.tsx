@@ -47,7 +47,7 @@ export default async function WalletPage() {
         </section>
         <section className="zine-card p-6">
           <h2 className="text-xl font-extrabold">Riwayat suara</h2>
-          {/* rows reveal top-down like a timeline; role=list because a div wrapper can't sit inside <ul> */}
+          {/* role=list: a div wrapper can't sit inside <ul> */}
           <AnimatedContent role="list" stagger={0.06} distance={18} duration={0.5} className="mt-3 divide-y-2 divide-foreground/10">
             {ledger?.map((l) => (
               <div role="listitem" key={l.id} className="flex justify-between py-3">

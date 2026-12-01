@@ -1,4 +1,4 @@
--- migration-02: admin panel (A1), buyer names (A6), event covers (A3), Midtrans (B1).
+-- migration-02: admin panel, buyer names, event covers, payment gateway columns.
 -- Run once in Supabase > SQL Editor after schema.sql / grants.sql / seed.sql. Safe to re-run.
 
 -- one place for "is the caller an admin" (security definer reads profiles without RLS recursion)
@@ -8,7 +8,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.is_admin() to authenticated;
 
--- A1 · admins manage events, candidates, products through their own session
+-- admins manage events, candidates, products through their own session
 drop policy if exists "admin write events" on public.events;
 create policy "admin write events" on public.events for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "admin write candidates" on public.candidates;
@@ -20,11 +20,11 @@ drop policy if exists "admin read products" on public.products;
 create policy "admin read products" on public.products for select to authenticated using (public.is_admin());
 grant insert, update, delete on public.events, public.candidates, public.products to authenticated;
 
--- A6 · admins can read buyer names
+-- admins can read buyer names
 drop policy if exists "admin read profiles" on public.profiles;
 create policy "admin read profiles" on public.profiles for select to authenticated using (public.is_admin());
 
--- A3 · public cover images, only admins upload
+-- public cover images, only admins upload
 insert into storage.buckets (id, name, public) values ('covers', 'covers', true) on conflict (id) do nothing;
 drop policy if exists "admin upload covers" on storage.objects;
 create policy "admin upload covers" on storage.objects for insert to authenticated with check (bucket_id = 'covers' and public.is_admin());
@@ -33,7 +33,7 @@ create policy "admin update covers" on storage.objects for update to authenticat
 drop policy if exists "admin delete covers" on storage.objects;
 create policy "admin delete covers" on storage.objects for delete to authenticated using (bucket_id = 'covers' and public.is_admin());
 
--- B1 · Midtrans: remember how an order was paid; credit votes exactly once after the server verified payment
+-- gateway (unused): remember how an order was paid; credit votes exactly once after the server verified payment
 alter table public.orders add column if not exists payment_method text not null default 'qris';
 alter table public.orders add column if not exists gateway_ref text;
 
