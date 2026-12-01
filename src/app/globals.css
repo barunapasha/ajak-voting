@@ -106,6 +106,23 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(20 20 20 / 0.06), 0 6px 14px rgb(20 20 20 / 0.14);
   }
   .zine-card .text-muted-foreground { color: #3f3a32; }
+
+  /* Admin = plain work area: solid surfaces, thin borders, no glass/hard shadows/hover jumps.
+     Scoped to .admin so the public site keeps its zine look. */
+  .admin { --border: #c9c1b1; }
+  .admin .zine-card {
+    background: var(--card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: none;
+  }
+  .admin .zine-btn { min-height: 2.5rem; border-width: 1px; border-color: #8a8378; border-radius: 0.5rem; box-shadow: none; }
+  .admin .zine-btn:hover { transform: none; box-shadow: none; filter: brightness(0.96); }
+  .admin .zine-btn:active { transform: none; }
+  .admin .zine-input { border-width: 1px; border-color: #8a8378; } /* 3.5:1 control edge on white */
+  .admin .sticker { border-width: 1px; }
   /* liquid glass: blurred + saturated backdrop, bright top edge, soft lift */
   .glass {
     /* 0.72 keeps nav text ≥4.5:1 even when the capsule floats over the dark showcase */

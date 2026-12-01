@@ -3,7 +3,7 @@ import { Schibsted_Grotesk, Bricolage_Grotesque } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { FooterGate } from "@/components/footer-gate";
+import { RouteGate } from "@/components/route-gate";
 import "./globals.css";
 
 // body: Schibsted Grotesk (editorial grotesk, fits the zine) - display: Bricolage Grotesque
@@ -19,11 +19,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="id">
       <body className={`${body.variable} ${bricolage.variable} font-sans antialiased`}>
-        <SiteNav />
+        {/* admin has its own sidebar layout, so the public nav/footer step aside there */}
+        <RouteGate hidePrefix={["/admin"]}>
+          <SiteNav />
+        </RouteGate>
         <main className="mx-auto max-w-7xl px-4 pt-6 md:px-8">{children}</main>
-        <FooterGate>
+        <RouteGate hideExact={["/", "/login"]} hidePrefix={["/admin"]}>
           <SiteFooter />
-        </FooterGate>
+        </RouteGate>
         <Toaster position="top-center" richColors />
       </body>
     </html>
