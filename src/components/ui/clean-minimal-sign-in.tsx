@@ -10,12 +10,17 @@ import { firstError, signInSchema, signUpSchema } from "@/lib/schemas";
 
 export function SignIn2() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next")); // no open redirect to other sites
+  const params = useSearchParams();
+  const next = safeNext(params.get("next")); // no open redirect to other sites
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    params.get("error") === "link"
+      ? "Tautan sudah kedaluwarsa atau sudah dipakai. Coba masuk, atau minta tautan baru."
+      : "",
+  );
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -37,7 +42,10 @@ export function SignIn2() {
         : await supabase.auth.signUp({
             email,
             password,
-            options: { data: { name: name.trim() } },
+            options: {
+              data: { name: name.trim() },
+              emailRedirectTo: `${location.origin}/auth/confirm?next=${encodeURIComponent(next)}`,
+            },
           });
     setBusy(false);
     if (error) return setError(error.message);
@@ -60,7 +68,7 @@ export function SignIn2() {
     setError("");
     setBusy(true);
     const { error } = await createClient().auth.resetPasswordForEmail(email, {
-      redirectTo: `${location.origin}/reset`,
+      redirectTo: `${location.origin}/auth/confirm?next=/reset`,
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -128,6 +136,11 @@ export function SignIn2() {
             >
               Lupa kata sandi?
             </button>
+          )}
+          {params.get("confirmed") && !error && (
+            <p role="status" className="text-sm font-semibold">
+              Email sudah terkonfirmasi. Masuk untuk lanjut.
+            </p>
           )}
           {error && (
             <p role="alert" className="text-sm font-semibold text-destructive">
