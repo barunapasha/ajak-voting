@@ -13,7 +13,8 @@ const SLOTS = [
 
 export function Podium({ ranked }: { ranked: Ranked[] }) {
   // competition ranking: equal scores share a rank (1, 1, 3…), so a tie never crowns one person
-  const rankOf = (total: number) => 1 + ranked.filter((r) => r.total > total).length;
+  const rankOf = (total: number) =>
+    1 + ranked.filter((r) => r.total > total).length;
   return (
     <div className="grid grid-cols-3 items-end gap-2 sm:gap-4">
       {SLOTS.map((s, i) => {
@@ -23,19 +24,28 @@ export function Podium({ ranked }: { ranked: Ranked[] }) {
             key={s.rank}
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: i * 0.06, duration: 0.4, ease: [0.2, 0, 0, 1] }}
+            transition={{
+              delay: i * 0.06,
+              duration: 0.4,
+              ease: [0.2, 0, 0, 1],
+            }}
             className="flex flex-col items-center text-center"
           >
             {c ? (
               <>
                 {c.total > 0 ? (
-                  <span className={`sticker mb-2 ${rankOf(c.total) === 1 ? "rotate-[-4deg] bg-primary text-primary-foreground" : "bg-card"}`}>
-                    {rankOf(c.total) === 1 && <Crown className="size-3.5" />}Juara {rankOf(c.total)}
+                  <span
+                    className={`sticker mb-2 ${rankOf(c.total) === 1 ? "rotate-[-4deg] bg-primary text-primary-foreground" : "bg-card"}`}
+                  >
+                    {rankOf(c.total) === 1 && <Crown className="size-3.5" />}
+                    Juara {rankOf(c.total)}
                   </span>
                 ) : (
                   <span className="sticker mb-2 bg-muted">Belum ada suara</span>
                 )}
-                <p className="line-clamp-2 text-sm font-extrabold sm:text-base">{c.name}</p>
+                <p className="line-clamp-2 text-sm font-extrabold sm:text-base">
+                  {c.name}
+                </p>
                 <p className="text-xs font-semibold text-muted-foreground">
                   <NumberFlow value={c.total} /> suara
                 </p>
@@ -43,7 +53,9 @@ export function Podium({ ranked }: { ranked: Ranked[] }) {
             ) : (
               <p className="text-sm text-muted-foreground">—</p>
             )}
-            <div className={`mt-2 flex w-full items-start justify-center rounded-t-xl border-2 border-b-0 border-foreground pt-2 font-display text-3xl font-extrabold ${s.h} ${s.bg}`}>
+            <div
+              className={`mt-2 flex w-full items-start justify-center rounded-t-xl border-2 border-b-0 border-foreground pt-2 font-display text-3xl font-extrabold ${s.h} ${s.bg}`}
+            >
               {s.rank}
             </div>
           </motion.div>

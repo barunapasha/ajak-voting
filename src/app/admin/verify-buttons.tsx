@@ -10,16 +10,33 @@ export function VerifyButtons({ orderId }: { orderId: string }) {
   async function act(approve: boolean) {
     if (!approve && !confirm("Tolak pesanan ini?")) return;
     setBusy(true);
-    const { error } = await createClient().rpc("verify_order", { p_order: orderId, p_approve: approve });
+    const { error } = await createClient().rpc("verify_order", {
+      p_order: orderId,
+      p_approve: approve,
+    });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success(approve ? "Disetujui, suara dikreditkan." : "Pesanan ditolak.");
+    toast.success(
+      approve ? "Disetujui, suara dikreditkan." : "Pesanan ditolak.",
+    );
     router.refresh();
   }
   return (
     <div className="flex gap-2">
-      <button disabled={busy} onClick={() => act(true)} className="zine-btn min-h-9 bg-mint px-3 text-sm">Setujui</button>
-      <button disabled={busy} onClick={() => act(false)} className="zine-btn min-h-9 bg-card px-3 text-sm">Tolak</button>
+      <button
+        disabled={busy}
+        onClick={() => act(true)}
+        className="zine-btn min-h-9 bg-mint px-3 text-sm"
+      >
+        Setujui
+      </button>
+      <button
+        disabled={busy}
+        onClick={() => act(false)}
+        className="zine-btn min-h-9 bg-card px-3 text-sm"
+      >
+        Tolak
+      </button>
     </div>
   );
 }

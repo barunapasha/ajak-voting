@@ -12,4 +12,8 @@ export const ACCENTS: Accent[] = [
 export const MUTED: Accent = { bg: "#ece5d6", ink: "#141414", glow: "#8a8378" };
 
 // hash of slug, so an event's colour never changes
-export const accentFor = (slug: string) => ACCENTS[[...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % ACCENTS.length];
+export const accentFor = (slug: string) =>
+  ACCENTS[
+    [...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) %
+      ACCENTS.length
+  ];

@@ -19,7 +19,8 @@ export default function ResetPage() {
     (async () => {
       const code = new URL(location.href).searchParams.get("code");
       const { data } = await supabase.auth.getSession();
-      if (!data.session && code) await supabase.auth.exchangeCodeForSession(code);
+      if (!data.session && code)
+        await supabase.auth.exchangeCodeForSession(code);
       const { data: after } = await supabase.auth.getSession();
       setReady(after.session ? "ok" : "bad");
     })();
@@ -41,12 +42,26 @@ export default function ResetPage() {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center">
-      <form onSubmit={save} className="zine-card flex w-full max-w-sm flex-col p-8">
-        <h1 className="text-center text-2xl font-extrabold">Atur ulang kata sandi</h1>
-        {ready === "wait" && <p className="mt-4 text-center text-muted-foreground">Memeriksa tautan…</p>}
+      <form
+        onSubmit={save}
+        className="zine-card flex w-full max-w-sm flex-col p-8"
+      >
+        <h1 className="text-center text-2xl font-extrabold">
+          Atur ulang kata sandi
+        </h1>
+        {ready === "wait" && (
+          <p className="mt-4 text-center text-muted-foreground">
+            Memeriksa tautan…
+          </p>
+        )}
         {ready === "bad" && (
           <p className="mt-4 text-center text-muted-foreground">
-            Tautan ini sudah kedaluwarsa atau tidak valid. Minta tautan baru dari halaman <a href="/login" className="font-bold underline">Masuk</a>.
+            Tautan ini sudah kedaluwarsa atau tidak valid. Minta tautan baru
+            dari halaman{" "}
+            <a href="/login" className="font-bold underline">
+              Masuk
+            </a>
+            .
           </p>
         )}
         {ready === "ok" && (
@@ -54,10 +69,29 @@ export default function ResetPage() {
             <label className="relative mt-6">
               <span className="sr-only">Kata sandi baru</span>
               <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input className="zine-input pl-10" type="password" placeholder="Kata sandi baru" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <input
+                className="zine-input pl-10"
+                type="password"
+                placeholder="Kata sandi baru"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </label>
-            {error && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">{error}</p>}
-            <button disabled={busy} className="zine-btn mt-5 w-full bg-primary text-primary-foreground">{busy ? "Menyimpan…" : "Simpan kata sandi"}</button>
+            {error && (
+              <p
+                role="alert"
+                className="mt-3 text-sm font-semibold text-destructive"
+              >
+                {error}
+              </p>
+            )}
+            <button
+              disabled={busy}
+              className="zine-btn mt-5 w-full bg-primary text-primary-foreground"
+            >
+              {busy ? "Menyimpan…" : "Simpan kata sandi"}
+            </button>
           </>
         )}
       </form>

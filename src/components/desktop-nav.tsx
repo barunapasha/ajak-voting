@@ -8,7 +8,12 @@ type Link = { href: string; label: string };
 export function DesktopNav({ links }: { links: Link[] }) {
   const pathname = usePathname();
   const router = useRouter();
-  const active = Math.max(0, links.findIndex((l) => (l.href === "/" ? pathname === "/" : pathname.startsWith(l.href))));
+  const active = Math.max(
+    0,
+    links.findIndex((l) =>
+      l.href === "/" ? pathname === "/" : pathname.startsWith(l.href),
+    ),
+  );
 
   return (
     <GooeyNav

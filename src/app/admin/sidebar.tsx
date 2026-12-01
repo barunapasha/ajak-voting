@@ -13,9 +13,13 @@ const LINKS = [
 export function AdminSidebarNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Menu admin" className="flex gap-1 overflow-x-auto md:flex-col">
+    <nav
+      aria-label="Menu admin"
+      className="flex gap-1 overflow-x-auto md:flex-col"
+    >
       {LINKS.map((l) => {
-        const active = l.href === "/admin" ? path === "/admin" : path.startsWith(l.href);
+        const active =
+          l.href === "/admin" ? path === "/admin" : path.startsWith(l.href);
         return (
           <Link
             key={l.href}

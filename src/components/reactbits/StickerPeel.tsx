@@ -1,11 +1,18 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+} from "react";
 
-export type StickerFinish = 'gloss' | 'matte' | 'holo';
+export type StickerFinish = "gloss" | "matte" | "holo";
 
-export interface StickerPeelProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'style' | 'draggable' | 'onDragStart' | 'onDragEnd'> {
+export interface StickerPeelProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "style" | "draggable" | "onDragStart" | "onDragEnd"
+> {
   imageSrc: string;
   width?: number;
   rotate?: number;
@@ -23,7 +30,7 @@ export interface StickerPeelProps
   friction?: number;
   bounce?: number;
   intro?: boolean;
-  initialPosition?: 'center' | { x: number; y: number };
+  initialPosition?: "center" | { x: number; y: number };
   onDragStart?: () => void;
   onDragEnd?: () => void;
   dpr?: number;
@@ -48,7 +55,7 @@ type Settings = {
   friction: number;
   bounce: number;
   intro: boolean;
-  initialPosition: 'center' | { x: number; y: number };
+  initialPosition: "center" | { x: number; y: number };
   onDragStart?: () => void;
   onDragEnd?: () => void;
   dpr?: number;
@@ -56,7 +63,10 @@ type Settings = {
 
 type Point = { x: number; y: number };
 
-type SpringState = Record<'swing' | 'swingV' | 'peel' | 'peelV' | 'lift' | 'liftV', number>;
+type SpringState = Record<
+  "swing" | "swingV" | "peel" | "peelV" | "lift" | "liftV",
+  number
+>;
 
 type Press = {
   id: number;
@@ -68,9 +78,17 @@ type Press = {
   samples: { x: number; y: number; t: number }[];
 };
 
-type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
+type Program = {
+  program: WebGLProgram;
+  uniforms: Record<string, WebGLUniformLocation | null>;
+};
 
-type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number };
+type Target = {
+  texture: WebGLTexture;
+  buffer: WebGLFramebuffer;
+  width: number;
+  height: number;
+};
 
 const GRID = 96;
 const PAD = 0.18;
@@ -293,21 +311,26 @@ void main() {
   outColor = sum / total;
 }`;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const wrapAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+const wrapAngle = (angle: number) =>
+  Math.atan2(Math.sin(angle), Math.cos(angle));
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
 const spring = (
   state: SpringState,
-  key: 'swing' | 'peel' | 'lift',
+  key: "swing" | "peel" | "lift",
   target: number,
   frequency: number,
   damping: number,
-  dt: number
+  dt: number,
 ) => {
   const omega = 2 * Math.PI * frequency;
-  const velocity = `${key}V` as 'swingV' | 'peelV' | 'liftV';
-  state[velocity] += (omega * omega * (target - state[key]) - 2 * damping * omega * state[velocity]) * dt;
+  const velocity = `${key}V` as "swingV" | "peelV" | "liftV";
+  state[velocity] +=
+    (omega * omega * (target - state[key]) -
+      2 * damping * omega * state[velocity]) *
+    dt;
   state[key] += state[velocity] * dt;
 };
 
@@ -321,14 +344,18 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   return null;
 };
 
-const link = (gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: string): Program | null => {
+const link = (
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string,
+): Program | null => {
   const vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
   if (!vertex || !fragment || !program) return null;
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aGrid');
+  gl.bindAttribLocation(program, 0, "aGrid");
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
@@ -348,17 +375,28 @@ const link = (gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: 
 const convexHull = (points: [number, number][]) => {
   const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (sorted.length < 3) return sorted;
-  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const cross = (
+    o: [number, number],
+    a: [number, number],
+    b: [number, number],
+  ) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: [number, number][] = [];
-  sorted.forEach(point => {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+  sorted.forEach((point) => {
+    while (
+      lower.length >= 2 &&
+      cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0
+    )
+      lower.pop();
     lower.push(point);
   });
   const upper: [number, number][] = [];
   for (let i = sorted.length - 1; i >= 0; i--) {
     const point = sorted[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+    while (
+      upper.length >= 2 &&
+      cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0
+    )
+      upper.pop();
     upper.push(point);
   }
   return lower.slice(0, -1).concat(upper.slice(0, -1));
@@ -372,8 +410,8 @@ const StickerPeel = ({
   peelBackHoverPct = 25,
   peelBackActivePct = 40,
   curlRadius = 12,
-  finish = 'gloss',
-  backColor = '#d4d4d8',
+  finish = "gloss",
+  backColor = "#d4d4d8",
   lightingIntensity = 0.5,
   shadowIntensity = 0.6,
   followPointer = true,
@@ -382,11 +420,11 @@ const StickerPeel = ({
   friction = 0.5,
   bounce = 0.35,
   intro = true,
-  initialPosition = 'center',
+  initialPosition = "center",
   onDragStart,
   onDragEnd,
   dpr,
-  className = '',
+  className = "",
   style,
   ...rest
 }: StickerPeelProps) => {
@@ -415,7 +453,7 @@ const StickerPeel = ({
     initialPosition,
     onDragStart,
     onDragEnd,
-    dpr
+    dpr,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -425,12 +463,12 @@ const StickerPeel = ({
     const canvas = canvasRef.current;
     const hit = hitRef.current;
     const parent = root?.parentElement;
-    const gl = canvas?.getContext('webgl2', {
+    const gl = canvas?.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: true,
       depth: true,
-      stencil: false
+      stencil: false,
     });
     if (!root || !canvas || !hit || !parent || !gl) return undefined;
 
@@ -452,14 +490,30 @@ const StickerPeel = ({
     const sizeTargets = () => {
       const width = Math.max(1, Math.round(view.size / 2));
       const height = width;
-      targets.forEach(target => {
+      targets.forEach((target) => {
         if (target.width === width && target.height === height) return;
         target.width = width;
         target.height = height;
         gl.bindTexture(gl.TEXTURE_2D, target.texture);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA8,
+          width,
+          height,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          null,
+        );
         gl.bindFramebuffer(gl.FRAMEBUFFER, target.buffer);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0);
+        gl.framebufferTexture2D(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_2D,
+          target.texture,
+          0,
+        );
       });
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
@@ -496,9 +550,13 @@ const StickerPeel = ({
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
 
     const texture = gl.createTexture();
-    const scratch = document.createElement('canvas');
-    const scratchContext = scratch.getContext('2d', { willReadFrequently: true });
-    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const scratch = document.createElement("canvas");
+    const scratchContext = scratch.getContext("2d", {
+      willReadFrequently: true,
+    });
+    const probe = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
     const colorCache = new Map<string, number[]>();
     const parse = (value: string): number[] => {
       const key = String(value);
@@ -507,7 +565,7 @@ const StickerPeel = ({
       let rgb = [0.83, 0.83, 0.85];
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#d4d4d8';
+        probe.fillStyle = "#d4d4d8";
         probe.fillStyle = key;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
@@ -517,7 +575,8 @@ const StickerPeel = ({
       return rgb;
     };
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const sticker: {
       ready: boolean;
       aspect: number;
@@ -528,7 +587,17 @@ const StickerPeel = ({
       maskW: number;
       maskH: number;
       hull: [number, number][];
-    } = { ready: false, aspect: 1, meshX: 1, meshY: 1, texel: 1, mask: null, maskW: 1, maskH: 1, hull: [] };
+    } = {
+      ready: false,
+      aspect: 1,
+      meshX: 1,
+      meshY: 1,
+      texel: 1,
+      mask: null,
+      maskW: 1,
+      maskH: 1,
+      hull: [],
+    };
     const view = { ratio: 1, size: 1, density: 0 };
     const bounds = { width: 1, height: 1 };
     const state = {
@@ -550,7 +619,7 @@ const StickerPeel = ({
       pivotV: { x: 0, y: 0 },
       light: { x: 0, y: 0, z: LIGHT_HEIGHT },
       pointer: { x: 0, y: 0, inside: false },
-      intro: settingsRef.current.intro && !reduce ? 0 : 1
+      intro: settingsRef.current.intro && !reduce ? 0 : 1,
     };
     if (state.intro < 1) {
       state.lift = 1.5;
@@ -589,13 +658,16 @@ const StickerPeel = ({
       sticker.ready = false;
       if (!src) return;
       const image = new Image();
-      image.crossOrigin = 'anonymous';
-      image.decoding = 'async';
+      image.crossOrigin = "anonymous";
+      image.decoding = "async";
       image.onload = () => {
         if (!alive || loadedSrc !== src || !scratchContext) return;
         const iw = image.naturalWidth || 1;
         const ih = image.naturalHeight || 1;
-        const fit = Math.min(1, MAX_TEXTURE / (Math.max(iw, ih) * (1 + 2 * PAD)));
+        const fit = Math.min(
+          1,
+          MAX_TEXTURE / (Math.max(iw, ih) * (1 + 2 * PAD)),
+        );
         const w = Math.max(1, Math.round(iw * fit));
         const h = Math.max(1, Math.round(ih * fit));
         const padX = Math.round(w * PAD);
@@ -606,10 +678,21 @@ const StickerPeel = ({
         scratchContext.drawImage(image, padX, padY, w, h);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          scratch,
+        );
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(
+          gl.TEXTURE_2D,
+          gl.TEXTURE_MIN_FILTER,
+          gl.LINEAR_MIPMAP_LINEAR,
+        );
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -652,7 +735,8 @@ const StickerPeel = ({
         const points: [number, number][] = [];
         for (let y = 0; y < maskH; y++) {
           for (let x = 0; x < maskW; x++) {
-            if (pixels[(y * maskW + x) * 4 + 3] > 127) points.push([(x + 0.5) / maskW - 0.5, (y + 0.5) / maskH - 0.5]);
+            if (pixels[(y * maskW + x) * 4 + 3] > 127)
+              points.push([(x + 0.5) / maskW - 0.5, (y + 0.5) / maskH - 0.5]);
           }
         }
         sticker.mask = mask;
@@ -673,7 +757,9 @@ const StickerPeel = ({
       bounds.width = Math.max(1, parent.clientWidth);
       bounds.height = Math.max(1, parent.clientHeight);
       const h = height();
-      const size = Math.ceil(Math.hypot(s.width, h) * 1.16 + 2 * (36 + s.curlRadius));
+      const size = Math.ceil(
+        Math.hypot(s.width, h) * 1.16 + 2 * (36 + s.curlRadius),
+      );
       if (size !== view.size || view.ratio !== view.density) {
         view.size = size;
         view.density = view.ratio;
@@ -686,10 +772,15 @@ const StickerPeel = ({
       hit.style.height = `${h}px`;
       if (!state.placed) {
         const start = s.initialPosition;
-        const offset = start && typeof start === 'object' ? start : { x: 0, y: 0 };
+        const offset =
+          start && typeof start === "object" ? start : { x: 0, y: 0 };
         state.x = bounds.width / 2 + (offset.x || 0);
         state.y = bounds.height / 2 + (offset.y || 0);
-        state.light = { x: state.x - s.width * 0.45, y: state.y - h * 0.9, z: LIGHT_HEIGHT * 1.6 };
+        state.light = {
+          x: state.x - s.width * 0.45,
+          y: state.y - h * 0.9,
+          z: LIGHT_HEIGHT * 1.6,
+        };
         state.placed = true;
       }
       confine();
@@ -736,7 +827,10 @@ const StickerPeel = ({
 
     const toParent = (event: PointerEvent): Point => {
       const rect = parent.getBoundingClientRect();
-      return { x: event.clientX - rect.left - parent.clientLeft, y: event.clientY - rect.top - parent.clientTop };
+      return {
+        x: event.clientX - rect.left - parent.clientLeft,
+        y: event.clientY - rect.top - parent.clientTop,
+      };
     };
 
     const toLocal = (point: Point): Point => {
@@ -747,7 +841,7 @@ const StickerPeel = ({
       const dy = point.y - state.y;
       return {
         x: (Math.cos(angle) * dx - Math.sin(angle) * dy) / scale,
-        y: (Math.sin(angle) * dx + Math.cos(angle) * dy) / scale
+        y: (Math.sin(angle) * dx + Math.cos(angle) * dy) / scale,
       };
     };
 
@@ -756,7 +850,8 @@ const StickerPeel = ({
       const s = settingsRef.current;
       const mx = Math.floor((local.x / s.width + 0.5) * sticker.maskW);
       const my = Math.floor((local.y / height() + 0.5) * sticker.maskH);
-      if (mx < 0 || my < 0 || mx >= sticker.maskW || my >= sticker.maskH) return false;
+      if (mx < 0 || my < 0 || mx >= sticker.maskW || my >= sticker.maskH)
+        return false;
       return sticker.mask[my * sticker.maskW + mx] > 100;
     };
 
@@ -802,13 +897,28 @@ const StickerPeel = ({
       gl.uniform2f(u.uShadowSlope, 0.28, 0.55);
       gl.uniform1i(u.uFinish, s.finish);
       gl.uniform3fv(u.uBack, parse(s.backColor));
-      gl.uniform3f(u.uLight, state.light.x - (state.x - center), state.light.y - (state.y - center), state.light.z);
+      gl.uniform3f(
+        u.uLight,
+        state.light.x - (state.x - center),
+        state.light.y - (state.y - center),
+        state.light.z,
+      );
       gl.uniform1f(u.uShine, s.lighting);
       gl.uniform1f(u.uShadow, s.shadow * 0.55);
       gl.uniform1f(u.uTexel, sticker.texel / (w * sticker.meshX));
-      gl.uniform1f(u.uLod, Math.max(0, Math.log2(sticker.texel / (w * sticker.meshX * scale * view.ratio))));
+      gl.uniform1f(
+        u.uLod,
+        Math.max(
+          0,
+          Math.log2(sticker.texel / (w * sticker.meshX * scale * view.ratio)),
+        ),
+      );
       const glint = toLocal(state.light);
-      gl.uniform2f(u.uGlint, glint.x / (w * sticker.meshX) + 0.5, glint.y / (h * sticker.meshY) + 0.5);
+      gl.uniform2f(
+        u.uGlint,
+        glint.x / (w * sticker.meshX) + 0.5,
+        glint.y / (h * sticker.meshY) + 0.5,
+      );
       gl.disable(gl.DEPTH_TEST);
       if (peeled) {
         sizeTargets();
@@ -872,35 +982,58 @@ const StickerPeel = ({
       last = now;
       if (s.imageSrc !== loadedSrc) load(s.imageSrc);
       const h = height();
-      if (state.intro < 1 && sticker.ready) state.intro = Math.min(1, state.intro + dt / 1.1);
+      if (state.intro < 1 && sticker.ready)
+        state.intro = Math.min(1, state.intro + dt / 1.1);
       const press = state.press;
       const drag = press && press.moving ? press : null;
       if (drag) {
         const target = drag.pointer;
         const prev = drag.pivot;
         const smoothing = 1 - Math.exp(-dt / 0.045);
-        const vx = state.pivotV.x + ((target.x - prev.x) / dt - state.pivotV.x) * smoothing;
-        const vy = state.pivotV.y + ((target.y - prev.y) / dt - state.pivotV.y) * smoothing;
+        const vx =
+          state.pivotV.x +
+          ((target.x - prev.x) / dt - state.pivotV.x) * smoothing;
+        const vy =
+          state.pivotV.y +
+          ((target.y - prev.y) / dt - state.pivotV.y) * smoothing;
         const ax = (vx - state.pivotV.x) / dt;
         const ay = (vy - state.pivotV.y) / dt;
         state.pivotV.x = vx;
         state.pivotV.y = vy;
         drag.pivot = { x: target.x, y: target.y };
         const angle = s.rotate + state.swing;
-        const rx = -(Math.cos(angle) * drag.grab.x - Math.sin(angle) * drag.grab.y);
-        const ry = -(Math.sin(angle) * drag.grab.x + Math.cos(angle) * drag.grab.y);
+        const rx = -(
+          Math.cos(angle) * drag.grab.x -
+          Math.sin(angle) * drag.grab.y
+        );
+        const ry = -(
+          Math.sin(angle) * drag.grab.x +
+          Math.cos(angle) * drag.grab.y
+        );
         const inertia = (s.width * s.width + h * h) / 12 + rx * rx + ry * ry;
-        const torque = (rx * -clamp(ay, -24000, 24000) - ry * -clamp(ax, -24000, 24000)) / inertia;
+        const torque =
+          (rx * -clamp(ay, -24000, 24000) - ry * -clamp(ax, -24000, 24000)) /
+          inertia;
         const omega = 2 * Math.PI * 1.5;
-        state.swingV += (torque * 1.1 * s.swing - omega * omega * state.swing - 2 * 0.45 * omega * state.swingV) * dt;
+        state.swingV +=
+          (torque * 1.1 * s.swing -
+            omega * omega * state.swing -
+            2 * 0.45 * omega * state.swingV) *
+          dt;
         state.swing = clamp(state.swing + state.swingV * dt, -1.2, 1.2);
         const turned = s.rotate + state.swing;
         const grip = 1 + 0.07 * Math.max(0, state.lift);
-        state.x = target.x - (Math.cos(turned) * drag.grab.x - Math.sin(turned) * drag.grab.y) * grip;
-        state.y = target.y - (Math.sin(turned) * drag.grab.x + Math.cos(turned) * drag.grab.y) * grip;
+        state.x =
+          target.x -
+          (Math.cos(turned) * drag.grab.x - Math.sin(turned) * drag.grab.y) *
+            grip;
+        state.y =
+          target.y -
+          (Math.sin(turned) * drag.grab.x + Math.cos(turned) * drag.grab.y) *
+            grip;
         confine();
       } else {
-        spring(state, 'swing', 0, 1.4, 0.32, dt);
+        spring(state, "swing", 0, 1.4, 0.32, dt);
         const decay = Math.exp(-dt * (1.5 + 9 * s.friction));
         state.vx *= decay;
         state.vy *= decay;
@@ -913,11 +1046,27 @@ const StickerPeel = ({
         confine();
       }
       const introHold = state.intro < 0.2;
-      const peelTarget = introHold ? 0.3 : press ? s.activePeel : state.hover ? s.hoverPeel : 0;
-      spring(state, 'peel', peelTarget, press || state.hover ? 3 : 3.6, press || state.hover ? 0.7 : 0.62, dt);
-      spring(state, 'lift', drag ? 1 : 0, 3.2, 0.55, dt);
+      const peelTarget = introHold
+        ? 0.3
+        : press
+          ? s.activePeel
+          : state.hover
+            ? s.hoverPeel
+            : 0;
+      spring(
+        state,
+        "peel",
+        peelTarget,
+        press || state.hover ? 3 : 3.6,
+        press || state.hover ? 0.7 : 0.62,
+        dt,
+      );
+      spring(state, "lift", drag ? 1 : 0, 3.2, 0.55, dt);
       let dirTarget = s.peelDirection;
-      if (press && Math.hypot(press.grab.x, press.grab.y) > Math.min(s.width, h) * 0.12) {
+      if (
+        press &&
+        Math.hypot(press.grab.x, press.grab.y) > Math.min(s.width, h) * 0.12
+      ) {
         dirTarget = Math.atan2(press.grab.x, -press.grab.y);
       } else if (
         s.followPointer &&
@@ -926,10 +1075,16 @@ const StickerPeel = ({
       ) {
         dirTarget = Math.atan2(state.local.x, -state.local.y);
       }
-      if (!introHold) state.dir += wrapAngle(dirTarget - state.dir) * (1 - Math.exp(-dt / 0.12));
+      if (!introHold)
+        state.dir +=
+          wrapAngle(dirTarget - state.dir) * (1 - Math.exp(-dt / 0.12));
       const lightTarget = state.pointer.inside
         ? { x: state.pointer.x, y: state.pointer.y, z: LIGHT_HEIGHT }
-        : { x: state.x - s.width * 0.45, y: state.y - h * 0.9, z: LIGHT_HEIGHT * 1.6 };
+        : {
+            x: state.x - s.width * 0.45,
+            y: state.y - h * 0.9,
+            z: LIGHT_HEIGHT * 1.6,
+          };
       const follow = 1 - Math.exp(-dt / 0.08);
       state.light.x += (lightTarget.x - state.light.x) * follow;
       state.light.y += (lightTarget.y - state.light.y) * follow;
@@ -948,13 +1103,18 @@ const StickerPeel = ({
         state.vx !== 0 ||
         state.vy !== 0 ||
         Math.abs(wrapAngle(dirTarget - state.dir)) > 0.002 ||
-        Math.hypot(lightTarget.x - state.light.x, lightTarget.y - state.light.y, lightTarget.z - state.light.z) > 0.5;
+        Math.hypot(
+          lightTarget.x - state.light.x,
+          lightTarget.y - state.light.y,
+          lightTarget.z - state.light.z,
+        ) > 0.5;
       if (moving) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 
     function wake() {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && visible && !document.hidden)
+        raf = requestAnimationFrame(frame);
     }
 
     const updateHover = (event: PointerEvent) => {
@@ -962,14 +1122,23 @@ const StickerPeel = ({
       state.local = toLocal(point);
       const over = solid(state.local);
       if (over !== state.hover) state.hover = over;
-      hit.style.cursor = over && settingsRef.current.draggable ? (state.press ? 'grabbing' : 'grab') : '';
+      hit.style.cursor =
+        over && settingsRef.current.draggable
+          ? state.press
+            ? "grabbing"
+            : "grab"
+          : "";
     };
 
     const onPointerMove = (event: PointerEvent) => {
       const point = toParent(event);
       state.pointer.x = point.x;
       state.pointer.y = point.y;
-      state.pointer.inside = point.x >= 0 && point.y >= 0 && point.x <= bounds.width && point.y <= bounds.height;
+      state.pointer.inside =
+        point.x >= 0 &&
+        point.y >= 0 &&
+        point.x <= bounds.width &&
+        point.y <= bounds.height;
       wake();
     };
 
@@ -980,7 +1149,10 @@ const StickerPeel = ({
       } else if (press.id === event.pointerId) {
         const point = toParent(event);
         press.pointer = point;
-        if (!press.moving && Math.hypot(point.x - press.origin.x, point.y - press.origin.y) > 3) {
+        if (
+          !press.moving &&
+          Math.hypot(point.x - press.origin.x, point.y - press.origin.y) > 3
+        ) {
           press.moving = settingsRef.current.draggable;
           if (press.moving) settingsRef.current.onDragStart?.();
         }
@@ -993,7 +1165,7 @@ const StickerPeel = ({
     const onHitLeave = () => {
       if (state.press) return;
       state.hover = false;
-      hit.style.cursor = '';
+      hit.style.cursor = "";
       wake();
     };
 
@@ -1010,14 +1182,14 @@ const StickerPeel = ({
         pointer: point,
         pivot: point,
         moving: false,
-        samples: []
+        samples: [],
       };
       state.pivotV = { x: 0, y: 0 };
       state.vx = 0;
       state.vy = 0;
       hit.setPointerCapture?.(event.pointerId);
       if (s.draggable) {
-        hit.style.cursor = 'grabbing';
+        hit.style.cursor = "grabbing";
         stack += 1;
         root.style.zIndex = String(stack);
       }
@@ -1029,9 +1201,10 @@ const StickerPeel = ({
       const press = state.press;
       if (!press || press.id !== event.pointerId) return;
       state.press = null;
-      if (hit.hasPointerCapture?.(event.pointerId)) hit.releasePointerCapture(event.pointerId);
+      if (hit.hasPointerCapture?.(event.pointerId))
+        hit.releasePointerCapture(event.pointerId);
       const now = performance.now();
-      const recent = press.samples.filter(sample => now - sample.t < 90);
+      const recent = press.samples.filter((sample) => now - sample.t < 90);
       if (press.moving && recent.length > 1 && !reduce) {
         const a = recent[0];
         const b = recent[recent.length - 1];
@@ -1041,7 +1214,7 @@ const StickerPeel = ({
         state.vy = clamp((b.y - a.y) / span, -speed, speed);
       }
       updateHover(event);
-      if (event.pointerType !== 'mouse') state.hover = false;
+      if (event.pointerType !== "mouse") state.hover = false;
       if (press.moving) settingsRef.current.onDragEnd?.();
       wake();
     };
@@ -1061,22 +1234,22 @@ const StickerPeel = ({
       wake();
     });
     resizeObserver.observe(parent);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
       }
     });
     intersection.observe(parent);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onLeaveWindow);
-    document.addEventListener('visibilitychange', onVisibility);
-    hit.addEventListener('pointermove', onHitMove);
-    hit.addEventListener('pointerleave', onHitLeave);
-    hit.addEventListener('pointerdown', onHitDown);
-    hit.addEventListener('pointerup', onHitUp);
-    hit.addEventListener('pointercancel', onHitUp);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeaveWindow);
+    document.addEventListener("visibilitychange", onVisibility);
+    hit.addEventListener("pointermove", onHitMove);
+    hit.addEventListener("pointerleave", onHitLeave);
+    hit.addEventListener("pointerdown", onHitDown);
+    hit.addEventListener("pointerup", onHitUp);
+    hit.addEventListener("pointercancel", onHitUp);
     load(settingsRef.current.imageSrc);
     layout();
     wakeRef.current = () => {
@@ -1091,16 +1264,19 @@ const StickerPeel = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
-      document.documentElement.removeEventListener('pointerleave', onLeaveWindow);
-      document.removeEventListener('visibilitychange', onVisibility);
-      hit.removeEventListener('pointermove', onHitMove);
-      hit.removeEventListener('pointerleave', onHitLeave);
-      hit.removeEventListener('pointerdown', onHitDown);
-      hit.removeEventListener('pointerup', onHitUp);
-      hit.removeEventListener('pointercancel', onHitUp);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener(
+        "pointerleave",
+        onLeaveWindow,
+      );
+      document.removeEventListener("visibilitychange", onVisibility);
+      hit.removeEventListener("pointermove", onHitMove);
+      hit.removeEventListener("pointerleave", onHitLeave);
+      hit.removeEventListener("pointerdown", onHitDown);
+      hit.removeEventListener("pointerup", onHitUp);
+      hit.removeEventListener("pointercancel", onHitUp);
       gl.deleteTexture(texture);
-      targets.forEach(target => {
+      targets.forEach((target) => {
         gl.deleteTexture(target.texture);
         gl.deleteFramebuffer(target.buffer);
       });
@@ -1109,7 +1285,8 @@ const StickerPeel = ({
       gl.deleteBuffer(indexBuffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program.program);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!canvas.isConnected)
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, []);
 
@@ -1120,13 +1297,20 @@ const StickerPeel = ({
   return (
     <div
       ref={rootRef}
-      className={['pointer-events-none absolute left-0 top-0 will-change-transform', className]
+      className={[
+        "pointer-events-none absolute left-0 top-0 will-change-transform",
+        className,
+      ]
         .filter(Boolean)
-        .join(' ')}
+        .join(" ")}
       style={style}
       {...rest}
     >
-      <canvas ref={canvasRef} className="pointer-events-none block h-full w-full" aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none block h-full w-full"
+        aria-hidden="true"
+      />
       <div
         ref={hitRef}
         className="pointer-events-auto absolute left-1/2 top-1/2 touch-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"

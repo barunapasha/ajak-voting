@@ -6,18 +6,31 @@ import { SiteFooter } from "@/components/site-footer";
 import { RouteGate } from "@/components/route-gate";
 import "./globals.css";
 
-const body = Schibsted_Grotesk({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], weight: ["600", "800"] });
+const body = Schibsted_Grotesk({
+  variable: "--font-body",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["600", "800"],
+});
 
 export const metadata: Metadata = {
   title: "AJAK·VOTE · Dukung kandidat favoritmu",
-  description: "Voting kampus AJAK MAIN: beli paket suara atau belanja produk untuk dapat suara.",
+  description:
+    "Voting kampus AJAK MAIN: beli paket suara atau belanja produk untuk dapat suara.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
-      <body className={`${body.variable} ${bricolage.variable} font-sans antialiased`}>
+      <body
+        className={`${body.variable} ${bricolage.variable} font-sans antialiased`}
+      >
         <RouteGate hidePrefix={["/admin"]}>
           <SiteNav />
         </RouteGate>

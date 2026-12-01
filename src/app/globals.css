@@ -11,7 +11,7 @@
   --card-foreground: #141414;
   --popover: #fffdf8;
   --popover-foreground: #141414;
-  --primary: #d9381c;         /* 4.6:1 with white */
+  --primary: #d9381c; /* 4.6:1 with white */
   --primary-foreground: #ffffff;
   --secondary: #ffd23f;
   --secondary-foreground: #141414;
@@ -19,8 +19,8 @@
   --accent-foreground: #ffffff;
   --muted: #ece5d6;
   --muted-foreground: #5b554a;
-  --destructive: #b91c2e;     /* ≥4.5:1 on paper */
-  --success: #157a3f;         /* ≥4.5:1 on paper */
+  --destructive: #b91c2e; /* ≥4.5:1 on paper */
+  --success: #157a3f; /* ≥4.5:1 on paper */
   --warning: #f59e0b;
   --border: #141414;
   --input: #141414;
@@ -65,30 +65,66 @@
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100% - var(--gap))); }
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
   }
   @keyframes marquee-vertical {
-    from { transform: translateY(0); }
-    to { transform: translateY(calc(-100% - var(--gap))); }
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
   }
 }
 
 @layer base {
-  * { @apply border-border outline-ring/50; }
+  * {
+    @apply border-border outline-ring/50;
+  }
   body {
     @apply text-foreground;
     /* paper tint keeps ink text readable over the photo */
-    background: linear-gradient(rgb(246 241 231 / 0.62), rgb(246 241 231 / 0.62)), url("/background.jpeg") center / cover fixed, var(--background);
+    background:
+      linear-gradient(rgb(246 241 231 / 0.62), rgb(246 241 231 / 0.62)),
+      url("/background.jpeg") center / cover fixed,
+      var(--background);
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
-  p { text-wrap: pretty; }
-  ::selection { background: var(--secondary); color: var(--foreground); }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--secondary);
+    color: var(--foreground);
+  }
   /* clip, not hidden: stops 100vw sideways scroll without breaking position: sticky */
-  html, body { overflow-x: clip; }
-  html { caret-color: var(--primary); accent-color: var(--primary); scrollbar-color: var(--foreground) var(--muted); }
-  a { text-underline-offset: 4px; }
-  .tabular-nums, table { font-variant-numeric: tabular-nums; }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    caret-color: var(--primary);
+    accent-color: var(--primary);
+    scrollbar-color: var(--foreground) var(--muted);
+  }
+  a {
+    text-underline-offset: 4px;
+  }
+  .tabular-nums,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
@@ -100,12 +136,19 @@
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     border: 1px solid rgb(255 255 255 / 0.7);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(20 20 20 / 0.06), 0 6px 14px rgb(20 20 20 / 0.14);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      inset 0 -1px 0 rgb(20 20 20 / 0.06),
+      0 6px 14px rgb(20 20 20 / 0.14);
   }
-  .zine-card .text-muted-foreground { color: #3f3a32; }
+  .zine-card .text-muted-foreground {
+    color: #3f3a32;
+  }
 
   /* admin: plain solid surfaces, scoped so the public site keeps the zine look */
-  .admin { --border: #c9c1b1; }
+  .admin {
+    --border: #c9c1b1;
+  }
   .admin .zine-card {
     background: var(--card);
     backdrop-filter: none;
@@ -114,31 +157,74 @@
     border-radius: 0.75rem;
     box-shadow: none;
   }
-  .admin .zine-btn { min-height: 2.5rem; border-width: 1px; border-color: #8a8378; border-radius: 0.5rem; box-shadow: none; }
-  .admin .zine-btn:hover { transform: none; box-shadow: none; filter: brightness(0.96); }
-  .admin .zine-btn:active { transform: none; }
-  .admin .zine-input { border-width: 1px; border-color: #8a8378; } /* ≥3:1 control edge on white */
-  .admin .sticker { border-width: 1px; }
+  .admin .zine-btn {
+    min-height: 2.5rem;
+    border-width: 1px;
+    border-color: #8a8378;
+    border-radius: 0.5rem;
+    box-shadow: none;
+  }
+  .admin .zine-btn:hover {
+    transform: none;
+    box-shadow: none;
+    filter: brightness(0.96);
+  }
+  .admin .zine-btn:active {
+    transform: none;
+  }
+  .admin .zine-input {
+    border-width: 1px;
+    border-color: #8a8378;
+  } /* ≥3:1 control edge on white */
+  .admin .sticker {
+    border-width: 1px;
+  }
   .glass {
     /* 0.72 keeps nav text ≥4.5:1 over the dark showcase */
     background: rgb(255 253 248 / 0.72);
     backdrop-filter: blur(16px) saturate(170%);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
     border: 1px solid rgb(255 255 255 / 0.65);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 -1px 0 rgb(20 20 20 / 0.08), 0 10px 30px rgb(20 20 20 / 0.18);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      inset 0 -1px 0 rgb(20 20 20 / 0.08),
+      0 10px 30px rgb(20 20 20 / 0.18);
   }
   .zine-btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-foreground px-4 font-bold shadow-hard-sm;
-    color: var(--foreground); /* default ink so buttons stay readable inside white-text areas */
-    transition: transform 150ms var(--ease-signature), box-shadow 150ms var(--ease-signature);
+    color: var(
+      --foreground
+    ); /* default ink so buttons stay readable inside white-text areas */
+    transition:
+      transform 150ms var(--ease-signature),
+      box-shadow 150ms var(--ease-signature);
   }
-  .zine-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--foreground); }
-  .zine-btn:active { transform: translate(2px, 2px); box-shadow: none; }
-  .zine-btn:disabled { @apply pointer-events-none opacity-50; }
-  .zine-input { @apply w-full rounded-lg border-2 border-foreground bg-card px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-ring/40; }
-  .sticker { @apply inline-flex items-center gap-1 rounded-full border-2 border-foreground px-2.5 py-0.5 text-xs font-bold; color: var(--foreground); } /* default ink, like buttons; text-* utilities override */
+  .zine-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 0 var(--foreground);
+  }
+  .zine-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .zine-btn:disabled {
+    @apply pointer-events-none opacity-50;
+  }
+  .zine-input {
+    @apply w-full rounded-lg border-2 border-foreground bg-card px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-ring/40;
+  }
+  .sticker {
+    @apply inline-flex items-center gap-1 rounded-full border-2 border-foreground px-2.5 py-0.5 text-xs font-bold;
+    color: var(--foreground);
+  } /* default ink, like buttons; text-* utilities override */
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
