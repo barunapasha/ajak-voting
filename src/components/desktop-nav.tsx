@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import GooeyNav from "@/components/reactbits/GooeyNav";
 
@@ -8,6 +9,9 @@ type Link = { href: string; label: string };
 export function DesktopNav({ links }: { links: Link[] }) {
   const pathname = usePathname();
   const router = useRouter();
+  useEffect(() => {
+    links.forEach((l) => router.prefetch(l.href));
+  }, [links, router]);
   const active = Math.max(
     0,
     links.findIndex((l) =>

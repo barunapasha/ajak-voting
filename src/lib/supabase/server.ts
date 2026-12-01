@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export async function createClient() {
   const store = await cookies();
@@ -23,7 +24,7 @@ export async function createClient() {
   );
 }
 
-export async function getSession() {
+export const getSession = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -42,4 +43,4 @@ export async function getSession() {
       .maybeSingle(),
   ]);
   return { supabase, user, profile, balance: bal?.balance ?? 0 };
-}
+});
